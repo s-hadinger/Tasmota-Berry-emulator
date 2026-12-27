@@ -94,6 +94,16 @@ class Tasmota
     return false
   end
 
+  # time in microseconds, with the resolution of millis()
+  def micros()
+    return self.millis() * 1000
+  end
+
+  # highest log level shown, or with an argument: true if this level is shown
+  def loglevel(l)
+    return l == nil ? 2 : l <= 2
+  end
+
   def log(m, l)
     if (l == nil) || (l <= 2)     # only print for level 2 or below
       print(m)

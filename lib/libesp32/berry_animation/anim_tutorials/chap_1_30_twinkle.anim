@@ -1,4 +1,0 @@
-# @desc Twinkle stars - using predefined animations
-
-animation stars = twinkle()
-run stars

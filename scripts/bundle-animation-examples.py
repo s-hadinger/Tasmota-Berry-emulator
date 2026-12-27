@@ -2,15 +2,21 @@
 """
 Bundle Animation Examples for Browser UI
 
-This script scans the anim_tutorials directory for .anim files and generates
-a JavaScript file that provides example animations to the browser UI.
+This script scans the Animation DSL tutorials and effects for .anim files and
+generates a JavaScript file that provides example animations to the browser UI.
 
 Each .anim file should have a description comment on the first line:
     # @desc Short description of what this animation does
 
+An effect (anim_examples/) also says where it goes in the list of the studio:
+    # @desc Name: what is seen          the text before the colon is the name shown
+    # @category Fire and warm light     its section (see SECTIONS)
+    # @featured 3                       optional: also in the first section, at this rank
+
 The generated file (dist/animation-examples.js) provides:
 - List of example animations with name, description, and code
-- Organized by category (extracted from filename prefix)
+- Organized by category (the chapter for a tutorial, the section for an effect)
+- The sections of the studio: Featured first, the tutorials last
 - Easy loading into the code editor
 
 Usage:
@@ -28,7 +34,23 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 # Configuration
-TUTORIALS_DIR = "lib/libesp32/berry_animation/anim_tutorials"
+TUTORIALS_DIR = "lib/libesp32/berry_anim_1d/anim_tutorials"       # tutorials, named chap_<chapter>_<number>_<name>.anim
+EFFECTS_DIR = "lib/libesp32/berry_anim_1d/anim_examples"          # effects, one per file
+# Sections of the studio list, in this order. An effect names its section with "# @category";
+# a category that is not listed here comes after these. The tutorials are the last section.
+FEATURED_SECTION = "Featured"
+SECTIONS = [
+    "Classics",                   # what a cheap LED controller does: wipes, jumps and fades of colors
+    "Fire and warm light",
+    "Water, sky and nature",
+    "Comets and chases",
+    "Colors and gradients",
+    "Sparkles",
+    "Party and seasons",
+    "Home and status",
+]
+OTHER_SECTION = "More"                                            # effects without "# @category"
+LEARN_SECTION = "Learn step by step"
 OUTPUT_FILE = "dist/animation-examples.js"
 
 # Category mapping based on filename prefixes
@@ -41,7 +63,7 @@ CATEGORY_MAP = {
     "chap_5": "5. Beacons & Moving",
     "chap_6": "6. Shutters & Sequences",
     "chap_7": "7. Crenel Patterns",
-    "chap_8": "8. Templates",
+    "chap_8": "8. Reusable animations",
 }
 
 
@@ -72,6 +94,34 @@ def extract_description(content: str) -> str:
                 return comment
     
     return "Animation example"
+
+
+def extract_tag(content: str, tag: str) -> str:
+    """
+    Value of a "# @tag value" comment in the header of the file (before the first statement), or "".
+    """
+    for line in content.split('\n'):
+        line = line.strip()
+        if not line:
+            continue
+        if not line.startswith('#'):
+            break
+        comment = line[1:].strip()
+        if comment.lower().startswith('@' + tag + ' '):
+            return comment[len(tag) + 2:].strip()
+    return ""
+
+
+def effect_name(stem: str, description: str) -> str:
+    """
+    Name of an effect: what its description says before the colon ("KITT: a red eye..."),
+    else its file name.
+    """
+    match = re.match(r'^([^:]{1,28}):\s', description)
+    if match:
+        return match.group(1)
+    name = stem.replace('_', ' ')
+    return name[:1].upper() + name[1:]
 
 
 def extract_category(filename: str) -> str:
@@ -177,6 +227,29 @@ def scan_tutorials() -> List[Dict]:
         
         examples.append(example)
     
+    # Effects: after the tutorials, section by section; in a section the featured ones first, then by name
+    effects_path = Path(EFFECTS_DIR)
+    effects = []
+    for filepath in sorted(effects_path.glob("*.anim")) if effects_path.exists() else []:
+        with open(filepath, "r", encoding="utf-8") as f:
+            content = f.read()
+        description = extract_description(content)
+        featured = extract_tag(content, "featured")
+        effects.append({
+            "id": filepath.stem,
+            "number": "",
+            "name": effect_name(filepath.stem, description),
+            "description": description,
+            "category": extract_tag(content, "category") or OTHER_SECTION,
+            "featured": int(featured) if featured.isdigit() else 0,
+            "code": content,
+        })
+    known = SECTIONS + sorted(set(e["category"] for e in effects) - set(SECTIONS))
+    effects.sort(key=lambda e: (known.index(e["category"]), e["featured"] or 1000, e["name"].lower()))
+    for index, effect in enumerate(effects):
+        effect["order"] = (100, index)
+    examples.extend(effects)
+
     # Sort by order
     examples.sort(key=lambda x: x["order"])
     
@@ -185,6 +258,27 @@ def scan_tutorials() -> List[Dict]:
         del example["order"]
     
     return examples
+
+
+def build_sections(examples: List[Dict]) -> List[Dict]:
+    """
+    The sections of the studio list: the featured effects, then the effects by category,
+    then the tutorials with one group per chapter. A group is {"title", "items": [ids]}.
+    """
+    effects = [ex for ex in examples if not ex["number"]]
+    tutorials = [ex for ex in examples if ex["number"]]
+    sections = []
+    featured = sorted((ex for ex in effects if ex.get("featured")), key=lambda ex: ex["featured"])
+    if featured:
+        sections.append({"title": FEATURED_SECTION, "groups": [{"title": "", "items": [ex["id"] for ex in featured]}]})
+    for category in dict.fromkeys(ex["category"] for ex in effects):       # in the order of the list
+        ids = [ex["id"] for ex in effects if ex["category"] == category]
+        sections.append({"title": category, "groups": [{"title": "", "items": ids}]})
+    groups = [{"title": chapter, "items": [ex["id"] for ex in tutorials if ex["category"] == chapter]}
+              for chapter in dict.fromkeys(ex["category"] for ex in tutorials)]
+    if groups:
+        sections.append({"title": LEARN_SECTION, "groups": groups})
+    return sections
 
 
 def generate_js_output(examples: List[Dict]) -> str:
@@ -218,6 +312,7 @@ def generate_js_output(examples: List[Dict]) -> str:
         lines.append(f"            name: {json.dumps(example['name'])},")
         lines.append(f"            description: {json.dumps(example['description'])},")
         lines.append(f"            category: {json.dumps(example['category'])},")
+        lines.append(f"            featured: {json.dumps(example.get('featured', 0))},")
         lines.append(f"            code: {json.dumps(example['code'])}")
         lines.append(f"        }}{comma}")
     
@@ -227,6 +322,14 @@ def generate_js_output(examples: List[Dict]) -> str:
     # Categories
     categories = sorted(set(ex["category"] for ex in examples))
     lines.append("    const categories = " + json.dumps(categories) + ";")
+    lines.append("")
+
+    # Sections of the studio list
+    lines.append("    // Sections of the studio list: { title, groups: [{ title, items: [ids] }] }")
+    lines.append("    const sections = [")
+    for section in build_sections(examples):
+        lines.append("        " + json.dumps(section) + ",")
+    lines.append("    ];")
     lines.append("")
     
     # AnimationExamples class
@@ -248,6 +351,15 @@ def generate_js_output(examples: List[Dict]) -> str:
     lines.append("         */")
     lines.append("        getCategories() {")
     lines.append("            return categories;")
+    lines.append("        }")
+    lines.append("")
+    lines.append("        /**")
+    lines.append("         * Get the sections of the studio list: the featured effects, the effects by")
+    lines.append("         * category, then the tutorials")
+    lines.append("         * @returns {Array} Array of { title, groups: [{ title, items: [ids] }] }")
+    lines.append("         */")
+    lines.append("        getSections() {")
+    lines.append("            return sections;")
     lines.append("        }")
     lines.append("")
     lines.append("        /**")

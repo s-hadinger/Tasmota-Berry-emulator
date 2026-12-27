@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 # Configuration
-ANIMATION_SRC_DIR = "lib/libesp32/berry_animation/src"
+ANIMATION_SRC_DIR = "lib/libesp32/berry_anim_1d/src"       # Animation DSL: transpiler (anim_1d_dsl) and runtime (anim_1d)
 TASMOTA_ENV_DIR = "tasmota_env"
 OUTPUT_FILE = "dist/berry-modules.js"
 
@@ -31,6 +31,7 @@ EXCLUDE_PATTERNS = [
     "test_*.be",
     "tests/",
     "solidify/",
+    "anim_1d_webui.be",      # web page for the Tasmota web server, not used by the simulator
     ".DS_Store",
 ]
 
@@ -90,8 +91,7 @@ def get_module_name(filepath: str, base_dir: str) -> str:
     Get the module name from a file path.
     
     For animation framework files, preserves the directory structure:
-        lib/libesp32/berry_animation/src/core/animation_base.be -> core/animation_base.be
-        lib/libesp32/berry_animation/src/animation.be -> animation.be
+        lib/libesp32/berry_anim_1d/src/anim_1d.be -> anim_1d.be
     
     For tasmota_env files:
         tasmota_env/Leds.be -> Leds.be

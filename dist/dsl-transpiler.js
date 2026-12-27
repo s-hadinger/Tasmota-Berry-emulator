@@ -5,7 +5,7 @@
  * This wrapper loads the DSL transpiler Berry code into the WASM module
  * and provides functions to transpile DSL code to Berry code.
  * 
- * Part of the Berry Animation Framework Browser Simulator.
+ * Part of the Berry Animation Simulator.
  * Requirements: 10.1
  */
 
@@ -82,8 +82,7 @@
             try {
                 await this.waitReady();
                 
-                // Both animation and animation_dsl modules should already be loaded
-                // at a higher level (e.g., by autoexec.be or during Berry VM initialization)
+                // The transpiler module (anim_1d_dsl) is imported when a program is transpiled.
                 // We just mark ourselves as loaded and ready to transpile
                 
                 this.loaded = true;
@@ -194,18 +193,18 @@
                     .replace(/\r/g, '\\r')   // Escape carriage returns
                     .replace(/\t/g, '\\t');  // Escape tabs
                 
-                // Call the transpiler
-                // The animation_dsl.compile() function takes a string and returns Berry code
+                // Call the transpiler: it takes a string and returns Berry code
                 const compileCode = `
+import anim_1d_dsl
 try
-    global._dsl_transpiler_result = animation_dsl.compile("${escapedCode}")
+    global._dsl_transpiler_result = anim_1d_dsl.transpile("${escapedCode}")
     global._dsl_transpiler_error = nil
 except .. as e, msg
     global._dsl_transpiler_result = nil
     global._dsl_transpiler_error = msg
 end
 `;
-                
+
                 const compileResult = await this._executeCode(compileCode);
                 if (!compileResult.success) {
                     return {
@@ -241,15 +240,11 @@ end
                         berryCode = berryCode.slice(1, -1);
                     }
                     
-                    // Then unescape the escape sequences
-                    berryCode = berryCode
-                        .replace(/\\n/g, '\n')     // Convert \n to newline
-                        .replace(/\\r/g, '\r')     // Convert \r to carriage return
-                        .replace(/\\t/g, '\t')     // Convert \t to tab
-                        .replace(/\\"/g, '"')      // Convert \" to quote
-                        .replace(/\\\\/g, '\\');   // Convert \\ to backslash (do last)
+                    // Then remove the escapes of berry_get_global(), which escapes only quotes and
+                    // backslashes: one pass, so that a backslash followed by 'n' stays as it is
+                    berryCode = berryCode.replace(/\\(["\\])/g, '$1');
                 }
-                
+
                 return {
                     success: true,
                     berryCode: berryCode

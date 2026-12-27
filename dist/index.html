@@ -174,7 +174,7 @@
         <!-- Footer -->
         <div style='text-align:right;font-size:11px;'>
             <a href='https://github.com/arendst/Tasmota' target='_blank' style='color:var(--c_tab);'>
-                Berry Simulator 1.0.0 - Tasmota Animation Framework
+                Berry Simulator 1.0.0 - Tasmota
             </a>
         </div>
     </div>
@@ -710,36 +710,17 @@
             
             // Initialize Code Editor
             if (typeof window.initCodeEditor === 'function') {
-                var defaultCode = '# @desc Rainbow gradient rotating along the strip over 5 seconds\n' +
-                    '\n' +
-                    '# define a palette of rainbow colors including white with constant brightness\n' +
-                    'palette rainbow_with_white = [\n' +
-                    '    0xFC0000        # Red\n' +
-                    '    0xFF8000        # Orange\n' +
-                    '    0xFFFF00        # Yellow\n' +
-                    '    0x00FF00        # Green\n' +
-                    '    0x00FFFF        # Cyan\n' +
-                    '    0x0080FF        # Blue\n' +
-                    '    0x8000FF        # Violet\n' +
-                    '    0xCCCCCC        # White\n' +
-                    '    0xFC0000        # Red - need to add the first color at last position to ensure roll-over\n' +
-                    ']\n' +
-                    '\n' +
-                    '# define a color attribute cycles color in space\n' +
-                    'color rainbow_rich_color = rich_palette_color(\n' +
-                    '    colors=rainbow_with_white,\n' +
-                    '    period=0,\n' +
-                    '    transition_type=SINE\n' +
-                    ')\n' +
-                    '\n' +
-                    '# define a gradient across the whole strip\n' +
-                    'animation back_pattern = palette_gradient(\n' +
-                    '    color_source = rainbow_rich_color,\n' +
-                    '    shift_period = 5s\n' +
-                    ')\n' +
-                    '\n' +
-                    'run back_pattern';
-                
+                var defaultCode = "# @desc Rainbow gradient rotating along the strip over 5 seconds\n" +
+                    "\n" +
+                    "palette rainbow_w = [0xFC0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0080FF, 0x8000FF, 0xCCCCCC]\n" +
+                    "\n" +
+                    "# Adding a level that grows with time moves the pattern toward the start of the strip\n" +
+                    "# (subtracting it would move the pattern toward the end). The position wraps around.\n" +
+                    "anim back {\n" +
+                    "  draw rainbow_w[x + saw(5s)]\n" +
+                    "}\n" +
+                    "\n" +
+                    "run back";
                 window.codeEditor = window.initCodeEditor({
                     containerId: 'code-editor-container',
                     radioGroupName: 'code-lang',

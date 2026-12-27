@@ -1,5 +1,5 @@
 /**
- * BerryAnimationSimulator - Main class for the Berry Animation Framework Browser Simulator
+ * BerryAnimationSimulator - Main class for the Berry Animation Simulator
  * 
  * This class orchestrates the entire simulator:
  * - Initializes the Berry WASM module
@@ -7,7 +7,7 @@
  * - Implements compile and run workflow
  * - Handles errors and displays them to the user
  * 
- * Part of the Berry Animation Framework Browser Simulator.
+ * Part of the Berry Animation Simulator.
  * Requirements: 9.4
  */
 

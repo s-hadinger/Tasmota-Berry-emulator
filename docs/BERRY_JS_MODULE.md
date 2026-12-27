@@ -764,5 +764,4 @@ if (resultPtr !== 0) {
 
 ## License
 
-Part of the Berry Animation Framework for Tasmota.  
-See project LICENSE file for details.
+See the [LICENSE](../LICENSE) file.

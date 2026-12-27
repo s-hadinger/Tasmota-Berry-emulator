@@ -5,7 +5,7 @@
  * from the browser. This wrapper uses Emscripten's ccall to invoke the exported
  * C functions in the Berry WASM module.
  * 
- * Part of the Berry Animation Framework Browser Simulator.
+ * Part of the Berry Animation Simulator.
  */
 
 class BerryVM {

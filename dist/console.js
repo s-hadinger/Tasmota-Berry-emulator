@@ -8,7 +8,7 @@
  * - Message type styling (info, warn, error, success)
  * - Timestamp support
  * 
- * Part of the Berry Animation Framework Browser Simulator.
+ * Part of the Berry Animation Simulator.
  * Requirements: 8.5
  */
 

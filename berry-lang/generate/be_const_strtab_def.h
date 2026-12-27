@@ -216,6 +216,32 @@ be_define_const_str(while, "while", 231090382u, 55, 5, NULL);
 
 
 /* weak strings */
+be_define_const_str(anim_1d_ntv, "anim_1d_ntv", 0u, 0, 11, NULL);
+be_define_const_str(bar, "bar", 0u, 0, 3, NULL);
+be_define_const_str(blend, "blend", 0u, 0, 5, NULL);
+be_define_const_str(blob, "blob", 0u, 0, 4, NULL);
+be_define_const_str(blur, "blur", 0u, 0, 4, NULL);
+be_define_const_str(drift, "drift", 0u, 0, 5, NULL);
+be_define_const_str(hsv, "hsv", 0u, 0, 3, NULL);
+be_define_const_str(noise, "noise", 0u, 0, 5, NULL);
+be_define_const_str(op, "op", 0u, 0, 2, NULL);
+be_define_const_str(paint, "paint", 0u, 0, 5, NULL);
+be_define_const_str(pal, "pal", 0u, 0, 3, NULL);
+be_define_const_str(perf_str, "perf_str", 0u, 0, 8, NULL);
+be_define_const_str(pick, "pick", 0u, 0, 4, NULL);
+be_define_const_str(put, "put", 0u, 0, 3, NULL);
+be_define_const_str(randx, "randx", 0u, 0, 5, NULL);
+be_define_const_str(rotate, "rotate", 0u, 0, 6, NULL);
+be_define_const_str(rseed, "rseed", 0u, 0, 5, NULL);
+be_define_const_str(saw, "saw", 0u, 0, 3, NULL);
+be_define_const_str(scale, "scale", 0u, 0, 5, NULL);
+be_define_const_str(set_ma, "set_ma", 0u, 0, 6, NULL);
+be_define_const_str(shift, "shift", 0u, 0, 5, NULL);
+be_define_const_str(spark, "spark", 0u, 0, 5, NULL);
+be_define_const_str(studio, "studio", 0u, 0, 6, NULL);
+be_define_const_str(tile, "tile", 0u, 0, 4, NULL);
+be_define_const_str(wav, "wav", 0u, 0, 3, NULL);
+be_define_const_str(wave, "wave", 0u, 0, 4, NULL);
 
 static const bstring* const m_string_table[] = {
     (const bstring *)&be_const_str_endswith,

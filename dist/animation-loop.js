@@ -9,7 +9,7 @@
  * tasmota.fast_loop(), which in turn calls all registered fast_loop
  * closures (including the animation engine's on_tick() method).
  * 
- * Part of the Berry Animation Framework Browser Simulator.
+ * Part of the Berry Animation Simulator.
  * Requirements: 6.1, 6.2, 12.5
  */
 

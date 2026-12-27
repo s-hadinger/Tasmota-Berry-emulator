@@ -4,7 +4,7 @@
  * A high-compression APNG encoder for LED strip animations.
  * Requires fflate library for DEFLATE compression.
  * 
- * Part of the Berry Animation Framework Browser Simulator.
+ * Part of the Berry Animation Simulator.
  */
 
 (function(root) {

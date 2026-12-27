@@ -21,11 +21,9 @@
     var DSL_TOKENS = {
         comment: /^#.*/,
         string: /^"(?:[^"\\]|\\.)*"|^'(?:[^'\\]|\\.)*'/,
-        number: /^-?\d+(?:\.\d+)?(?:ms|s|%)?/,
-        keyword: /^(?:animation|sequence|template|layer|color|palette|gradient|oscillator|provider|import|from|as|if|else|while|for|in|end|def|return|true|false|nil|run)\b/,
-        builtin: /^(?:solid|pulse|breathe|fire|comet|sparkle|wave|beacon|rainbow|chase|twinkle|meteor|wipe|fade|blend|cycle|random)\b/,
-        property: /^(?:color|colors|speed|brightness|width|decay|density|direction|offset|delay|duration|repeat|blend_mode|start|stop|step|hue|saturation|value|red|green|blue|alpha|position|size|count|interval|probability|range|min|max|default)\b/,
-        color: /^(?:red|green|blue|yellow|cyan|magenta|white|black|orange|purple|pink|lime|aqua|navy|maroon|olive|teal|silver|gray|gold)\b/,
+        number: /^(?:0x[0-9a-fA-F]+|\d+(?:\.\d+)?(?:ms|px|s|m|h|%)?)/,
+        keyword: /^(?:palette|anim|seq|on|run|berry|extern|let|field|var|every|if|else|for|in|draw|add|play|stop|wait|repeat|set|fade|loop)\b/,
+        builtin: /^(?:saw|drift|sin|tri|sq|ease|rand|scale|abs|min|max|input|hsv|blend|pick|noise|blob|bar|tile|randx|spark|blur|shift|x|t|len|value|rainbow)\b/,
         operator: /^(?:->|=>|<=|>=|==|!=|&&|\|\||[+\-*\/%=<>!&|^~])/,
         punctuation: /^[{}()\[\]:,;.]/,
         identifier: /^[a-zA-Z_][a-zA-Z0-9_]*/

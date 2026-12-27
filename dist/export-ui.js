@@ -7,7 +7,7 @@
  * - Progress bar during export
  * - Cancel button for in-progress exports
  * 
- * Part of the Berry Animation Framework Browser Simulator.
+ * Part of the Berry Animation Simulator.
  * Requirements: 11.1.1, 11.1.2, 11.1.6, 11.1.8, 18.4
  */
 

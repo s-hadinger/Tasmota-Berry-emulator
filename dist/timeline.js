@@ -16,7 +16,7 @@
  * - The time axis is drawn on a separate overlay, so the downloaded PNG only
  *   contains the animation itself.
  *
- * Part of the Berry Animation Framework Browser Simulator.
+ * Part of the Berry Animation Simulator.
  */
 (function(root) {
     'use strict';

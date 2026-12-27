@@ -97,6 +97,16 @@ be_extern_native_module(animation_dsl);
 
 /* user-defined modules declare start */
 
+#ifdef USE_BERRY_ANIM_1D_SOLIDIFIED
+/* Animation DSL: solidified transpiler and engine, only in the build made by
+ * lib/libesp32/berry_anim_1d/test_solidified.sh (make ANIM_SOLID=1).
+ * The other builds load anim_1d_dsl.be, anim_1d_webui.be and anim_1d.be. */
+be_extern_native_module(anim_1d_dsl);
+be_extern_native_module(anim_1d_webui);
+be_extern_native_module(anim_1d);
+#endif // USE_BERRY_ANIM_1D_SOLIDIFIED
+
+
 /* JavaScript bridge module for WebAssembly builds */
 #if defined(__EMSCRIPTEN__)
 be_extern_native_module(js);
@@ -155,6 +165,11 @@ BERRY_LOCAL const bntvmodule_t* const be_module_table[] = {
 #endif
 
     &be_native_module(re),
+#ifdef USE_BERRY_ANIM_1D_SOLIDIFIED
+    &be_native_module(anim_1d_dsl),
+    &be_native_module(anim_1d_webui),
+    &be_native_module(anim_1d),
+#endif // USE_BERRY_ANIM_1D_SOLIDIFIED
 #ifdef TASMOTA
     /* Berry extensions */
     &be_native_module(cb),
@@ -294,6 +309,10 @@ be_extern_native_class(AudioInputI2S);
 be_extern_native_class(md5);
 be_extern_native_class(udp);
 be_extern_native_class(webclient);
+#ifdef USE_BERRY_ANIM_1D
+/* native kernels of the Animation DSL runtime: lib/libesp32/berry_anim_1d/src/be_anim_1d_ntv.c */
+be_extern_native_class(anim_1d_ntv);
+#endif // USE_BERRY_ANIM_1D
 be_extern_native_class(tcpclient);
 be_extern_native_class(tcpclientasync);
 #ifdef USE_BERRY_MQTTCLIENT
@@ -401,6 +420,9 @@ BERRY_LOCAL bclass_array be_class_table = {
     &be_native_class(AudioInputI2S),
 #endif // defined(USE_I2S_AUDIO_BERRY) && (ESP_IDF_VERSION_MAJOR >= 5)
 #endif // TASMOTA
+#ifdef USE_BERRY_ANIM_1D
+    &be_native_class(anim_1d_ntv),
+#endif // USE_BERRY_ANIM_1D
 
 #if defined(USE_BERRY_INT64) || defined(USE_MATTER_DEVICE)
     &be_native_class(int64),

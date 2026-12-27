@@ -10,6 +10,7 @@ class Leds
   var bri         # implicit brightness for this led strip (0..255, default is 50% = 127)
 
   var _buf
+  var _p          # as in Tasmota: a null pointer for the WS2812-1 strip, driven by the Tasmota light
   var _typ
   # leds:int = number of leds of the strip
   # gpio:int (optional) = GPIO for NeoPixel. If not specified, takes the WS2812 gpio
@@ -40,6 +41,10 @@ class Leds
 
     # initialize the structure
     self.ctor(self.leds, gpio_phy, typ, rmt)
+    import introspect
+    import gpio
+    var main = leds == nil || gpio_phy == nil || gpio_phy < 0 || gpio_phy == gpio.pin(gpio.WS2812, 0)
+    self._p = introspect.toptr(main ? 0 : 1)
 
     # if self._p == nil raise "internal_error", "couldn't not initialize noepixelbus" end
 
@@ -54,6 +59,11 @@ class Leds
   # set bri (0..255)
   # set bri (0..511)
   def set_bri(bri)
+    if bri == nil             # as in Tasmota: the brightness of the light, on the WS2812-1 strip only
+      if self._p  return  end
+      import light
+      bri = light.get(0, 'bri')
+    end
     if (bri < 0)    bri = 0   end
     if (bri > 511)  bri = 511 end
     self.bri = bri

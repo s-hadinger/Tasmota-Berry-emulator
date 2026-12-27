@@ -1,4 +1,3 @@
 #!/bin/bash
-echo "Running all Berry Animation Framework tests..."
-./berry -s -g -m lib/libesp32/berry_animation/src/ lib/libesp32/berry_animation/src/tests/test_all.be
-echo "Done!"
+# Run all the tests of the Animation DSL: transpiler, runtime, and C kernels against the Berry ones
+exec "$(dirname "$0")/lib/libesp32/berry_anim_1d/run_tests.sh"

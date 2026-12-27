@@ -1,66 +1,37 @@
-# Berry Animation Simulator
+# Tasmota Berry Emulator and LED Anim-1D Studio
 
-A browser-based simulator for the [Berry Animation Framework](lib/libesp32/berry_animation/README.md), enabling LED strip animation development and testing directly in your web browser without hardware.
+Write and try LED strip animations in your browser, without hardware. The Berry interpreter is compiled to WebAssembly, and the animations use the [Animation DSL](lib/libesp32/berry_anim_1d/README.md), a small language that is transpiled to Berry and runs on [Tasmota](https://github.com/arendst/Tasmota) devices.
 
-## 🌐 Try It Now
+**[Open the LED Anim-1D Studio](https://ota.tasmota.com/led/ledstudio.html)**
 
-<img width="353" alt="Tasmota_Berry_LED_emulator" src="emulator_screenshot.png" />
+[![LED Anim-1D Studio](emulator_screenshot.png)](https://ota.tasmota.com/led/ledstudio.html)
 
-**[Launch the Emulator](https://tasmota.github.io/docs/Tasmota-Berry-emulator/index.html)**
+The Animation DSL is a work in progress.
 
-No installation required - runs entirely in your browser.
+## Features
 
-## About
+- Preview animations on a simulated strip, with a timeline view
+- More than 140 effects and tutorials, with sliders and palettes to adjust them
+- Edit the program and see the Berry code generated from it
+- Export as an animated PNG
+- Send a program to a Tasmota device that has the web page of the library
 
-This project is part of [Tasmota](https://github.com/arendst/Tasmota), an open-source firmware for ESP32/ESP8266 devices. Tasmota provides extensive home automation capabilities, including addressable LED strip control through the [Berry scripting language](https://berry.readthedocs.io/).
-
-The Berry Animation Framework introduces a simplified Domain-Specific Language (DSL) for creating LED animations. This simulator compiles the Berry interpreter to WebAssembly, allowing you to develop and test animations in your browser before deploying to hardware.
-
-## ✨ Features
-
-- **Browser-Based** - No hardware required, runs entirely in WebAssembly
-- **Real-Time Preview** - See your animations on a virtual LED strip
-- **DSL Support** - Write animations using the simplified animation DSL
-- **Berry Support** - Full Berry language support for advanced animations
-- **Example Library** - Browse and run example animations instantly
-- **APNG Export** - Export animations as animated PNG files for sharing
-- **Tasmota UI** - Familiar interface matching Tasmota's web UI style
-
-## 🎬 Animation Examples
-
-| Rainbow Wave | Fire Effect |
-|:---:|:---:|
-| ![Color Pattern](docs/img/color_pattern-15fps-5s.png) | Cycling color pattern |
-| ![Cylon red eye](docs/img/cylon-15fps-5s.png) | Cylon red eye |
-
-## 🚀 Quick Start
-
-### Using the Online Simulator
-
-1. Open the [simulator](https://raw.githubusercontent.com/s-hadinger/Tasmota-Berry-emulator/main/dist/index.html)
-2. Select an example from the Animation Library panel
-3. Click "Compile & Run" to see the animation
-4. Modify the code and experiment!
-
-### Running Locally
+## Run locally
 
 ```bash
-# Clone the repository
 git clone https://github.com/s-hadinger/Tasmota-Berry-emulator.git
 cd Tasmota-Berry-emulator
-
-# Open in browser (no server required)
-open dist/index.html
+open dist/ledstudio.html      # macOS; no server required
 ```
 
-## 📝 Writing Animations
+`dist/index.html` is the classic simulator, with a Berry console. A published copy is at [tasmota.github.io](https://tasmota.github.io/docs/Tasmota-Berry-emulator/index.html).
 
-The simulator includes a library of example animations - just select one from the Animation Library panel and click "Compile & Run". Here's a sample of what the DSL looks like:
+## Writing animations
 
-```berry
-# @desc Smooth color transitions using rich_palette_color with sine interpolation
+```
+# @desc Smooth cycling through rainbow colors with custom palette
 
-# define a palette of rainbow colors including white with constant brightness
+# Define a palette of rainbow colors including white with constant brightness
 palette rainbow_with_white = [
   0xFC0000        # Red
   0xFF8000        # Orange
@@ -70,109 +41,71 @@ palette rainbow_with_white = [
   0x0080FF        # Blue
   0x8000FF        # Violet
   0xCCCCCC        # White
-  0xFC0000        # Red - need to add the first color at last position to ensure roll-over
+  0xFC0000        # Red - the first color again, so there is no jump when `saw` starts again
 ]
 
-# define a color attribute that cycles over time, cycle is 10 seconds
-color rainbow_rich_color = rich_palette_color(colors=rainbow_with_white, period=10s, transition_type=SINE)
-
-animation back = solid(color=rainbow_rich_color)
+# The cycle is 10 seconds
+anim back(period = 10s) {
+  draw rainbow_with_white[saw(period)]
+}
 
 run back
 ```
 
-## 📚 Documentation
+| Color pattern | Cylon eye |
+|:---:|:---:|
+| ![Color pattern timeline](docs/img/color_pattern-15fps-5s.png) | ![Cylon timeline](docs/img/cylon-15fps-5s.png) |
 
-### Animation Framework
-- **[Animation Framework README](lib/libesp32/berry_animation/README.md)** - Overview and quick start
-- **[DSL Reference](lib/libesp32/berry_animation/docs/DSL_REFERENCE.md)** - Complete DSL syntax
-- **[Animation Classes](lib/libesp32/berry_animation/docs/ANIMATION_CLASS_HIERARCHY.md)** - Available animations
+## Documentation
 
-### Simulator
-- **[Berry JS Module](docs/BERRY_JS_MODULE.md)** - JavaScript bridge API for Berry
-- **[LED Strip API](docs/LED_STRIP_API_GUIDE.md)** - LED rendering API
+- [Quick Start](lib/libesp32/berry_anim_1d/docs/Quick_Start.md): the language in 12 steps
+- [Writing Effects](lib/libesp32/berry_anim_1d/docs/Writing_Effects.md): how to design an effect
+- [Language Reference](lib/libesp32/berry_anim_1d/docs/Dsl_Reference.md): complete syntax and built-in functions
+- [Tutorials](lib/libesp32/berry_anim_1d/anim_tutorials) and [effects](lib/libesp32/berry_anim_1d/anim_examples)
+- [Library overview](lib/libesp32/berry_anim_1d/README.md): use on Tasmota, build and tests
+- [Simulator internals](docs/README.md): the JavaScript side
+- [Tasmota Berry guide](https://tasmota.github.io/docs/Berry/) and [Berry language](https://berry.readthedocs.io/)
 
-### External Resources
-- **[Tasmota Documentation](https://tasmota.github.io/)** - Official Tasmota docs
-- **[Berry Language](https://berry.readthedocs.io/)** - Berry language reference
-- **[Tasmota Berry Guide](https://tasmota.github.io/docs/Berry/)** - Berry in Tasmota
+## Building from source
 
-## 🛠️ Building from Source
-
-### Prerequisites
-
-- [Emscripten SDK](https://emscripten.org/docs/getting_started/downloads.html) for WebAssembly compilation
-- Make and Clang (recommended) or GCC
-
-### Build Commands
+You need Make, Clang or GCC, and Python 3. The browser build also needs [Emscripten](https://emscripten.org/docs/getting_started/downloads.html); a copy of the SDK manager is in `emsdk/`:
 
 ```bash
-# Full build (native + WebAssembly)
-./build.sh
+./emsdk/emsdk install latest      # once
+./emsdk/emsdk activate latest     # once
+./build.sh                        # native ./berry, then dist/berry.js and dist/ledstudio.html
+```
 
-# Or build separately:
+The native interpreter alone:
 
-# Native Berry interpreter
-make -C berry-lang clean
+```bash
 make -C berry-lang
-
-# WebAssembly build
-source emsdk/emsdk_env.sh
-make -C berry-lang clean BUILD_MODE=emsdk
-make -C berry-lang BUILD_MODE=emsdk
 ```
 
-### Running Tests
+Run the tests, after building the native interpreter:
 
 ```bash
-# Run all tests
 ./run_all_tests.sh
-
-# Compile all DSL examples
-./compile_all_dsl_examples.sh
 ```
 
-## 📁 Project Structure
+## Project structure
 
-```
-├── dist/                    # Browser simulator files
-│   ├── index.html          # Main simulator page
-│   ├── berry.js            # Berry WASM module
-│   └── *.js                # JavaScript modules
-├── lib/libesp32/berry_animation/
-│   ├── src/                # Animation framework source
-│   ├── anim_examples/      # Example animations
-│   ├── anim_tutorials/     # Tutorial animations
-│   └── docs/               # Framework documentation
-├── berry-lang/             # Berry interpreter source
-├── tasmota_env/            # Tasmota emulator for local dev
-├── docs/                   # Simulator documentation
-└── emsdk/                  # Emscripten SDK
-```
+| Path | Content |
+|---|---|
+| `dist/` | the studio (`ledstudio.html`) and the classic simulator (`index.html`) |
+| `lib/libesp32/berry_anim_1d/` | the Animation DSL: transpiler, runtime, effects, tutorials, tests, docs |
+| `berry-lang/` | Berry interpreter |
+| `tasmota_env/` | stand-ins for the Tasmota modules |
+| `scripts/` | scripts that bundle the files of `dist/` |
+| `docs/` | simulator documentation |
+| `emsdk/` | Emscripten SDK manager |
 
-## 🤝 Contributing
+## Contributing
 
-Contributions are welcome! This project is part of the Tasmota ecosystem.
+Fork the repository, create a branch, run the tests, and open a pull request.
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test with the simulator
-5. Submit a pull request
+## License
 
-## 📄 License
+[MIT](LICENSE).
 
-This project is licensed under the GPL-3.0 License - see the [LICENSE](LICENSE) file for details.
-
-Part of the [Tasmota](https://github.com/arendst/Tasmota) project.
-
-## 🔗 Links
-
-- **[Tasmota GitHub](https://github.com/arendst/Tasmota)** - Main Tasmota repository
-- **[Tasmota Documentation](https://tasmota.github.io/)** - Official documentation
-- **[Berry Language](https://berry.readthedocs.io/)** - Berry scripting language
-- **[Berry Short Manual (PDF)](https://berry.readthedocs.io/en/latest/_static/berry_short_manual.pdf)** - 8-page Berry reference
-
----
-
-**Happy Animating!** 🎨✨
+Third-party code keeps its own license: [Berry](berry-lang/LICENSE), [re1.5](berry-lang/re1.5/LICENSE), [CodeMirror](dist/codemirror/LICENSE), [fflate](dist/fflate.LICENSE) and [emsdk](emsdk/LICENSE).

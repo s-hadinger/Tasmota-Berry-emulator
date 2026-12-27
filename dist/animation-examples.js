@@ -1,7 +1,7 @@
 /**
  * Animation Examples for Browser UI
  * 
- * Total examples: 33
+ * Total examples: 142
  * 
  * This file provides example animations for the Berry Animation Simulator.
  * Each example includes a name, description, category, and DSL code.
@@ -19,23 +19,26 @@
             name: "Plain",
             description: "Solid red background - the simplest animation",
             category: "1. Getting Started",
-            code: "# @desc Solid red background - the simplest animation\n\nanimation back = solid(color=red)\nrun back"
+            featured: 0,
+            code: "# @desc Solid red background - the simplest animation\n\n# An animation is a block of statements that runs for every frame.\n# `draw` followed by a color paints the whole strip.\nanim back {\n  draw 0xFF0000\n}\n\nrun back\n"
         },
         {
             id: "chap_1_20_plain_custom_color",
             number: "1.20",
             name: "Plain Custom Color",
-            description: "Solid dark clue - using a custom color",
+            description: "Solid dark blue - using a custom color",
             category: "1. Getting Started",
-            code: "# @desc Solid dark clue - using a custom color\n\ncolor space_blue = 0x000066    # Note: opaque 0xFF alpha channel is implicitly added\nanimation back = solid(color=space_blue)\nrun back"
+            featured: 0,
+            code: "# @desc Solid dark blue - using a custom color\n\n# `let` gives a name to a value. A color is written 0xRRGGBB and is opaque.\nlet space_blue = 0x000066\n\nanim back {\n  draw space_blue\n}\n\nrun back\n"
         },
         {
             id: "chap_1_30_twinkle",
             number: "1.30",
             name: "Twinkle",
-            description: "Twinkle stars - using predefined animations",
+            description: "Twinkle stars - an animation that keeps state between frames",
             category: "1. Getting Started",
-            code: "# @desc Twinkle stars - using predefined animations\n\nanimation stars = twinkle()\nrun stars"
+            featured: 0,
+            code: "# @desc Twinkle stars - an animation that keeps state between frames\n\n# There is no built-in twinkle effect: it is written with a few statements.\n# A `field` holds one level (0% to 100%) for each LED and is kept from frame to frame.\nanim stars {\n  field glow\n  every 100ms {                                        # 10 times per second:\n    glow = glow - 5%                                   #   every star fades a little\n    glow = max(glow, spark(15%) * randx(12%, 100%))    #   15% of the LEDs get a new star of random brightness\n  }\n  draw 0xFFFFBB * glow                                 # light yellow, with the field as opacity\n}\n\nrun stars\n"
         },
         {
             id: "chap_1_40_twinke_params",
@@ -43,7 +46,8 @@
             name: "Twinke Params",
             description: "Twinkle stars with parameters - using animation parameters",
             category: "1. Getting Started",
-            code: "# @desc Twinkle stars with parameters - using animation parameters\n\n# Note: when parameters are in separate lines, you don't need a comma ','\nanimation stars = twinkle(\n  color=0xFFFFAA        # Light yellow sparkles\n  density=8             # density (moderate sparkles)\n  twinkle_speed=100ms   # twinkle speed\n  fade_speed=50         # when no unit, time unit is 'ms'  \n)\nrun stars"
+            featured: 0,
+            code: "# @desc Twinkle stars with parameters - using animation parameters\n\n# Parameters are declared with a default value. The unit of the default gives the type\n# of the parameter: a color, a level (%), a time (ms, s)...\n# Parameters can be changed while the animation runs.\n# A comment `# @param NAME MIN..MAX` above the animation is a hint for the simulator:\n# the range of the slider of that parameter. The transpiler ignores it.\n# @param density 0.5%..15%\n# @param speed 20ms..500ms\n# @param decay 0.5%..10%\nanim stars(color = 0xFFFFAA, density = 3%, speed = 100ms, decay = 2%) {\n  field glow\n  every speed {\n    glow = glow - decay\n    glow = max(glow, spark(density) * randx(12%, 100%))\n  }\n  draw color * glow\n}\n\nrun stars\n"
         },
         {
             id: "chap_1_50_twinke_night",
@@ -51,7 +55,8 @@
             name: "Twinke Night",
             description: "Twinkle night - twinkle stars over a dark night",
             category: "1. Getting Started",
-            code: "# @desc Twinkle night - twinkle stars over a dark night\n\n# Dark blue background\ncolor space_blue = 0x000066    # Note: opaque 0xFF alpha channel is implicitly added\nanimation background = solid(color=space_blue)\nrun background\n\n# Note: when parameters are in separate lines, you don't need a comma ','\nanimation stars = twinkle(\n  color=0xFFFFAA        # Light yellow sparkles\n  density=8             # density (moderate sparkles)\n  twinkle_speed=100ms   # twinkle speed\n  fade_speed=50         # when no unit, time unit is 'ms'\n  priority=8            # default priority is 10, so being lower than background puts it on top\n)\nrun stars"
+            featured: 0,
+            code: "# @desc Twinkle night - twinkle stars over a dark night\n\nlet space_blue = 0x000066\n\nanim background {\n  draw space_blue\n}\n\n# @param density 0.5%..15%\n# @param speed 20ms..500ms\n# @param decay 0.5%..10%\nanim stars(color = 0xFFFFAA, density = 3%, speed = 100ms, decay = 2%) {\n  field glow\n  every speed {\n    glow = glow - decay\n    glow = max(glow, spark(density) * randx(12%, 100%))\n  }\n  draw color * glow\n}\n\n# Animations are painted in the order they are started: the last one is on top.\n# The stars only cover the LEDs where `glow` is above 0%, the background shows elsewhere.\nrun background, stars\n"
         },
         {
             id: "chap_2_10_palette_rotation",
@@ -59,7 +64,8 @@
             name: "Palette Rotation",
             description: "Rainbow colors cycling through the entire strip over time",
             category: "2. Color Cycling",
-            code: "# @desc Rainbow colors cycling through the entire strip over time\n\n# Define a color attribute that cycles over time, cycle is 5 seconds\n# PALETTE_RAINBOW defines 7 rainbow colors at roughly the same brightness\n# PALETTE_RAINBOW_W adds 8th color white\ncolor rainbow_color = color_cycle(colors=PALETTE_RAINBOW_W, period=5s)\nanimation back = solid(color=rainbow_color)\nrun back"
+            featured: 0,
+            code: "# @desc Rainbow colors cycling through the entire strip over time\n\n# 7 rainbow colors at roughly the same brightness, and white\npalette rainbow_w = [0xFC0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0080FF, 0x8000FF, 0xCCCCCC]\n\n# `t` is the time since the animation started. `t / 625ms` counts how many times\n# 625 ms have passed: 0, 1, 2... `pick` takes the color with that number in the palette,\n# and starts again from the first color after the last one.\nanim back {\n  draw pick(rainbow_w, t / 625ms)     # 8 colors in 5 seconds\n}\n\nrun back\n"
         },
         {
             id: "chap_2_20_palette_rotation",
@@ -67,15 +73,17 @@
             name: "Palette Rotation",
             description: "Rainbow colors cycling with custom palette",
             category: "2. Color Cycling",
-            code: "# @desc Rainbow colors cycling with custom palette\n\n# Define a palette of rainbow colors including white with constant brightness\n# By default spacing in time is evenly spread over all colors\npalette rainbow_with_white = [\n  0xFC0000        # Red\n  0xFF8000        # Orange\n  0xFFFF00        # Yellow\n  0x00FF00        # Green\n  0x00FFFF        # Cyan\n  0x0080FF        # Blue\n  0x8000FF        # Violet\n  0xCCCCCC        # White\n]\n\n# Define a color attribute that cycles over time, cycle is 5 seconds\ncolor rainbow_color = color_cycle(colors=rainbow_with_white, period=5s)\n\n# Define a solid background with this dynamic color\nanimation back = solid(color=rainbow_color)\nrun back"
+            featured: 0,
+            code: "# @desc Rainbow colors cycling with custom palette\n\n# Define a palette of rainbow colors including white with constant brightness\npalette rainbow_with_white = [\n  0xFC0000        # Red\n  0xFF8000        # Orange\n  0xFFFF00        # Yellow\n  0x00FF00        # Green\n  0x00FFFF        # Cyan\n  0x0080FF        # Blue\n  0x8000FF        # Violet\n  0xCCCCCC        # White\n]\n\n# A parameter can be a palette. `colors.count` is the number of colors of the palette,\n# so `period / colors.count` is the time given to each color.\n# @param period 1s..30s\nanim back(colors = rainbow_with_white, period = 5s) {\n  draw pick(colors, t / (period / colors.count))\n}\n\nrun back\n"
         },
         {
             id: "chap_3_10_color_transition",
             number: "3.10",
             name: "Color Transition",
-            description: "Smooth cycling through rainbow colors with custom palette",
+            description: "Smooth cycling through rainbow colors",
             category: "3. Smooth Transitions",
-            code: "# @desc Smooth cycling through rainbow colors with custom palette\n\nanimation back = rich_palette()\n# Equivalent to\n# animation back = rich_palette(colors=PALETTE_PALETTE_RAINBOW, period=5s,\n#                                         transition_type=SINE, brightness=100%)\nrun back"
+            featured: 0,
+            code: "# @desc Smooth cycling through rainbow colors\n\n# `rainbow` is the built-in palette. A palette followed by a level in brackets gives the\n# color at that position in the palette, blended between its two nearest colors.\n# `saw(5s)` is a level that rises from 0% to 100% in 5 seconds, then starts again.\nanim back {\n  draw rainbow[saw(5s)]\n}\n\nrun back\n"
         },
         {
             id: "chap_3_20_color_transition_palette",
@@ -83,7 +91,8 @@
             name: "Color Transition Palette",
             description: "Smooth cycling through rainbow colors with custom palette",
             category: "3. Smooth Transitions",
-            code: "# @desc Smooth cycling through rainbow colors with custom palette\n\n# This is the more explicit version\n# Define a palette of rainbow colors including white with constant brightness\npalette rainbow_with_white = [\n  0xFC0000        # Red\n  0xFF8000        # Orange\n  0xFFFF00        # Yellow\n  0x00FF00        # Green\n  0x00FFFF        # Cyan\n  0x0080FF        # Blue\n  0x8000FF        # Violet\n  0xCCCCCC        # White\n  0xFC0000        # Red - need to add the first color at last position to ensure roll-over\n]\n\n# Define a color attribute that cycles over time, cycle is 10 seconds\ncolor rainbow_color_rollover = rich_palette_color(period=10s)\n\n# Use the dynamic color in a simple 'solid' animation\nanimation back = solid(color=rainbow_color_rollover)\nrun back"
+            featured: 0,
+            code: "# @desc Smooth cycling through rainbow colors with custom palette\n\n# Define a palette of rainbow colors including white with constant brightness\n#\n# A comment `# @palette LABEL = [colors]` above a palette is a hint for the simulator: another\n# choice of colors, which it offers in a list. It writes the chosen colors into the palette\n# statement. The first hint repeats the colors of the statement, to come back to them.\n# @palette Rainbow and white = [0xFC0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0080FF, 0x8000FF, 0xCCCCCC, 0xFC0000]\n# @palette Sunset = [0x191970, 0x800080, 0xFF69B4, 0xFF8000, 0xFFFF00, 0x191970]\n# @palette Ocean = [0x000820, 0x003060, 0x0080A0, 0x40C0C0, 0x003060, 0x000820]\npalette rainbow_with_white = [\n  0xFC0000        # Red\n  0xFF8000        # Orange\n  0xFFFF00        # Yellow\n  0x00FF00        # Green\n  0x00FFFF        # Cyan\n  0x0080FF        # Blue\n  0x8000FF        # Violet\n  0xCCCCCC        # White\n  0xFC0000        # Red - the first color again, so there is no jump when `saw` starts again\n]\n\n# The cycle is 10 seconds\n# @param period 1s..30s\nanim back(period = 10s) {\n  draw rainbow_with_white[saw(period)]\n}\n\nrun back\n"
         },
         {
             id: "chap_4_10_color_pattern",
@@ -91,7 +100,8 @@
             name: "Color Pattern",
             description: "Rainbow pattern",
             category: "4. Spatial Patterns",
-            code: "# @desc Rainbow pattern\n\n# Define a smooth palette using PALETTE_RAINBOW_W (7 colors + white)\n# 'period = 0' means that the colors don't change in time, only spatial change\ncolor rainbow_rich_color = rich_palette_color(colors=PALETTE_RAINBOW_W, period=0)\n\n# Define a gradient across the whole strip\nanimation back_pattern = palette_gradient(color_source = rainbow_rich_color)\nrun back_pattern"
+            featured: 0,
+            code: "# @desc Rainbow pattern\n\npalette rainbow_w = [0xFC0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0080FF, 0x8000FF, 0xCCCCCC]\n\n# `x` is the position along the strip: 0% at the first LED, 100% at the end.\n# A palette indexed by `x` is spread over the whole strip.\nanim back_pattern {\n  draw rainbow_w[x]\n}\n\nrun back_pattern\n"
         },
         {
             id: "chap_4_12_color_pattern_spatial_2",
@@ -99,15 +109,17 @@
             name: "Color Pattern Spatial 2",
             description: "Rainbow gradient with 2 repetitions across the strip",
             category: "4. Spatial Patterns",
-            code: "# @desc Rainbow gradient with 2 repetitions across the strip\n\n\n# Define a smooth palette using PALETTE_RAINBOW_W (7 colors + white)\n# 'period = 0' means that the colors don't change in time, only spatial change\ncolor rainbow_rich_color = rich_palette_color(colors=PALETTE_RAINBOW_W, period=0)\n\n# Because strip_length is dynamic, we need to map it to a variable and can't use the function directly in formulas\nset strip_len = strip_length()\n\n# define a gradient across the whole strip\nanimation back_pattern = palette_gradient(color_source = rainbow_rich_color,\n                                                    spatial_period = strip_len / 2)\nrun back_pattern"
+            featured: 0,
+            code: "# @desc Rainbow gradient with 2 repetitions across the strip\n\npalette rainbow_w = [0xFC0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0080FF, 0x8000FF, 0xCCCCCC]\n\n# `x * 2` goes twice from 0% to 100% along the strip, so the palette is shown twice\nanim back_pattern {\n  draw rainbow_w[x * 2]\n}\n\nrun back_pattern\n"
         },
         {
             id: "chap_4_15_color_pattern_spatial_osc",
             number: "4.15",
             name: "Color Pattern Spatial Osc",
-            description: "Rainbow gradient with oscillating spatial period between 100% and 50%",
+            description: "Rainbow gradient with oscillating spatial period between 50% and 150%",
             category: "4. Spatial Patterns",
-            code: "# @desc Rainbow gradient with oscillating spatial period between 100% and 50%\n\n# Define a smooth palette using PALETTE_RAINBOW_W (7 colors + white)\n# 'period = 0' means that the colors don't change in time, only spatial change\ncolor rainbow_rich_color = rich_palette_color(colors=PALETTE_RAINBOW_W, period=0)\n\n# Because strip_length is dynamic, we need to map it to a variable and can't use the function directly in formulas\nset strip_len = strip_length()\n\n# Define the sine oscillator for spatial period between 1/2 strip_len and 3/2\nset period = sine_osc(min_value = (strip_len - 1) / 2, max_value = (3 * strip_len) / 2, duration = 5s)\n\n# Define a gradient across the whole strip with variable spatial_period\nanimation back = palette_gradient(color_source = rainbow_rich_color, spatial_period = period)\nrun back"
+            featured: 0,
+            code: "# @desc Rainbow gradient with oscillating spatial period between 50% and 150%\n\npalette rainbow_w = [0xFC0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0080FF, 0x8000FF, 0xCCCCCC]\n\n# `sin(phase, lo, hi)` moves smoothly from `lo` to `hi` and back while the phase goes\n# from 0% to 100%. With `saw(5s)` as phase, that is an oscillation of 5 seconds.\n# `tile(size)` is like `x`, but it goes from 0% to 100% every `size` instead of once\n# over the strip: here the palette is repeated every `period`.\nanim back {\n  let period = sin(saw(5s), len / 2, len * 3 / 2)    # between half the strip and 1.5 times the strip\n  draw rainbow_w[tile(period)]\n}\n\nrun back\n"
         },
         {
             id: "chap_4_18_color_pattern_spatial_rotate",
@@ -115,7 +127,8 @@
             name: "Color Pattern Spatial Rotate",
             description: "Rainbow gradient rotating along the strip over 5 seconds",
             category: "4. Spatial Patterns",
-            code: "# @desc Rainbow gradient rotating along the strip over 5 seconds\n\n# Define a smooth palette using PALETTE_RAINBOW_W (7 colors + white)\n# 'period = 0' means that the colors don't change in time, only spatial change\ncolor rainbow_rich_color = rich_palette_color(colors=PALETTE_RAINBOW_W, period=0)\n\n# define a gradient across the whole strip\nanimation back = palette_gradient(color_source = rainbow_rich_color, shift_period = 5s)\nrun back"
+            featured: 0,
+            code: "# @desc Rainbow gradient rotating along the strip over 5 seconds\n\npalette rainbow_w = [0xFC0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0080FF, 0x8000FF, 0xCCCCCC]\n\n# Adding a level that grows with time moves the pattern toward the start of the strip\n# (subtracting it would move the pattern toward the end). The position wraps around.\nanim back {\n  draw rainbow_w[x + saw(5s)]\n}\n\nrun back\n"
         },
         {
             id: "chap_4_30_color_pattern_meter",
@@ -123,7 +136,8 @@
             name: "Color Pattern Meter",
             description: "VU-meter style animation with green-yellow-red gradient with sawtooth level",
             category: "4. Spatial Patterns",
-            code: "# @desc VU-meter style animation with green-yellow-red gradient with sawtooth level\n\n# Define a palette of rainbow colors including white with constant brightness\npalette vue_meter_palette = [\n  (  0, 0x00FF00)     # Green\n  (143, 0x00FF00)\n\n  (164, 0xFFFF00)     # Yellow\n  (207, 0xFFFF00)\n\n  (228, 0xFF0000)     # Red\n  (255, 0xFF0000)\n]\n\n# Define a color palette pattern for 'vue_meter_palette'\ncolor rainbow_rich_color = rich_palette_color(colors=vue_meter_palette, period=0, transition_type=LINEAR)\n\n# Define a sawtooth value from 0% to 100%\nset level = sawtooth(min_value = 0%, max_value=100%, duration = 2s)\n\n# Define a vue-meter based on all elements above\nanimation back = palette_meter(color_source = rainbow_rich_color, level = level)\nrun back"
+            featured: 0,
+            code: "# @desc VU-meter style animation with green-yellow-red gradient with sawtooth level\n\n# A palette can give a position to each color, as a level: 0 to 255, or 0% to 100%.\n# Two colors at different positions make a flat zone when they are the same color.\npalette vue_meter_palette = [\n  0x00FF00 @ 0        # Green\n  0x00FF00 @ 143\n  0xFFFF00 @ 164      # Yellow\n  0xFFFF00 @ 207\n  0xFF0000 @ 228      # Red\n  0xFF0000 @ 255\n]\n\nanim back {\n  # `saw(2s, len)` rises from 0 to `len`, the length of the strip, every 2 seconds\n  let level = saw(2s, len)\n  # `bar(from, to)` is 100% between two positions and 0% elsewhere.\n  # Multiplying by it shows the palette only from the start of the strip up to `level`.\n  draw vue_meter_palette[x] * bar(0, level)\n}\n\nrun back\n"
         },
         {
             id: "chap_4_35_color_pattern_meter_random",
@@ -131,7 +145,8 @@
             name: "Color Pattern Meter Random",
             description: "VU-meter with random level using custom Berry function",
             category: "4. Spatial Patterns",
-            code: "# @desc VU-meter with random level using custom Berry function\n\n# Embed native Berry code to define a random generator function\nberry \"\"\"\n# define a pseudo-random generator, returns value in range 0..255\ndef rand_meter(engine)\n  return (engine.time_ms * 2654435761) & 0xFF\nend\n\"\"\"\n\n# Declare the external function so it can be used in the animation\nextern function rand_meter\n\n# Define a palette of rainbow colors including white with constant brightness\npalette vue_meter_palette = [\n  (  0, 0x00FF00)     # Green\n  (143, 0x00FF00)\n\n  (164, 0xFFFF00)     # Yellow\n  (207, 0xFFFF00)\n\n  (228, 0xFF0000)     # Red\n  (255, 0xFF0000)\n]\n\n# Define a color palette pattern for 'vue_meter_palette'\ncolor rainbow_rich_color = rich_palette_color(colors=vue_meter_palette, period=0, transition_type=LINEAR)\n\n# Define a vue-meter based on all elements above\nanimation back = palette_meter(color_source = rainbow_rich_color, level = rand_meter())\nrun back"
+            featured: 0,
+            code: "# @desc VU-meter with random level using custom Berry function\n\n# Berry code can be embedded. It is copied unchanged to the generated code.\nberry \"\"\"\n# pseudo-random generator, returns a value in range 0..255\ndef rand_meter(time_ms)\n  return (time_ms * 40503) & 0xFF\nend\n\"\"\"\n\n# Declare the Berry function so that it can be called in expressions\nextern rand_meter\n\npalette vue_meter_palette = [\n  0x00FF00 @ 0        # Green\n  0x00FF00 @ 143\n  0xFFFF00 @ 164      # Yellow\n  0xFFFF00 @ 207\n  0xFF0000 @ 228      # Red\n  0xFF0000 @ 255\n]\n\nanim back {\n  # `scale` maps the value returned by the function, 0 to 255, to a position on the strip.\n  # (the language also has `rand()`: `rand(len)` would do without Berry code)\n  let level = scale(rand_meter(t), 0, 255, 0, len)\n  draw vue_meter_palette[x] * bar(0, level)\n\n  # A mark that shows the highest recent level. `var` declares a value that is kept\n  # from frame to frame: the mark is pushed up by the level, and falls slowly.\n  var peak = 0px\n  every 20ms { peak = peak - 0.3px }\n  if level > peak { peak = level }\n  draw 0xFF0000 * bar(peak - 1px, peak)\n}\n\nrun back\n"
         },
         {
             id: "chap_5_10_beacon",
@@ -139,7 +154,8 @@
             name: "Beacon",
             description: "Static beacon",
             category: "5. Beacons & Moving",
-            code: "# @desc Static beacon\n\n# Simple beacon starting at pixel 6 with size of 7 pixels, no border\nanimation back = beacon(back_color = blue, color = red,\n                                  pos = 5, beacon_size = 7)\nrun back"
+            featured: 0,
+            code: "# @desc Static beacon\n\n# A beacon is a `bar` of color over a background.\n# Positions are written in LEDs with the unit `px`. LED 0 goes from position 0 to 1px.\nanim back {\n  draw 0x0000FF                        # blue background\n  draw 0xFF0000 * bar(5px, 12px)       # red from position 5 to 12: the 7 LEDs number 5 to 11\n}\n\nrun back\n"
         },
         {
             id: "chap_5_15_beacon_slew",
@@ -147,7 +163,8 @@
             name: "Beacon Slew",
             description: "Static beacon with slew",
             category: "5. Beacons & Moving",
-            code: "# @desc Static beacon with slew\n\n# Simple beacon starting at pixel 6 with size of 7 pixels, no border\nanimation back = beacon(back_color = blue, color = red,\n                                  pos = 5, beacon_size = 7, slew_size = 3)\nrun back"
+            featured: 0,
+            code: "# @desc Static beacon with slew\n\n# The third argument of `bar` fades the color over that length on each side\nanim back {\n  draw 0x0000FF\n  draw 0xFF0000 * bar(5px, 12px, 3px)\n}\n\nrun back\n"
         },
         {
             id: "chap_5_20_beacon_slew_osc",
@@ -155,7 +172,8 @@
             name: "Beacon Slew Osc",
             description: "Static beacon with oscillating slew",
             category: "5. Beacons & Moving",
-            code: "# @desc Static beacon with oscillating slew\n\n# Define an oscillating value from 0 to 4 and back to 0 in 2 seconds\nset slew = cosine_osc(min_value = 0, max_value = 4, duration = 2s)\n\n# Simple beacon starting at pixel 6 with size of 7 pixels, no border\nanimation back = beacon(back_color = blue, color = red,\n                                  pos = 5, beacon_size = 7, slew_size = slew)\nrun back"
+            featured: 0,
+            code: "# @desc Static beacon with oscillating slew\n\n# Any argument can change with time.\n# `sin(saw(2s), 4px)` moves from 0 to 4 LEDs and back to 0 in 2 seconds.\nanim back {\n  draw 0x0000FF\n  draw 0xFF0000 * bar(5px, 12px, sin(saw(2s), 4px))\n}\n\nrun back\n"
         },
         {
             id: "chap_5_30_cylon",
@@ -163,7 +181,8 @@
             name: "Cylon",
             description: "Moving red beacon - Cylon style",
             category: "5. Beacons & Moving",
-            code: "# @desc Moving red beacon - Cylon style\n\n# Because strip_length is dynamic, we need to map it to a variable and can't use the function directly in formulas\nset strip_len = strip_length()\n\n# In this example, the 'cosine_osc' is created within the call\nanimation back = beacon(\n    color = red\n    pos = cosine_osc(min_value = -1, max_value = strip_len - 2, duration = 5s)\n    beacon_size = 3       # small 3 pixels eye\n    slew_size = 2         # with 2 pixel shading around\n)\nrun back"
+            featured: 0,
+            code: "# @desc Moving red beacon - Cylon style\n\n# `len` is the length of the strip.\n# `blob(center, size, soft)` is 100% on `size` around `center`, fading over `soft` on each side.\n# Positions have a finer step than one LED, so slow moves are smooth.\nanim back {\n  let pos = sin(saw(5s), 0.5px, len - 0.5px)    # from one end to the other and back in 5 seconds\n  draw 0xFF0000 * blob(pos, 3px, 2px)           # small 3 LEDs eye, with 2 LEDs of shading around\n}\n\nrun back\n"
         },
         {
             id: "chap_5_40_cylon_rainbow",
@@ -171,7 +190,8 @@
             name: "Cylon Rainbow",
             description: "Moving rainbow beacon and stars",
             category: "5. Beacons & Moving",
-            code: "# @desc Moving rainbow beacon and stars\n# In this example we combine a Twinkle star as background,\n# a moving beacon with a dynamic color using the rainbow palette\n\n# Because strip_length is dynamic, we need to map it to a variable and can't use the function directly in formulas\nset strip_len = strip_length()\n\nanimation stars = twinkle(\n  color=0xFFFFAA        # Light yellow sparkles\n  density=2             # density (moderate sparkles)\n  twinkle_speed=100ms   # twinkle speed\n  fade_speed=100        # when no unit, time unit is 'ms'\n  # priority = 10       # this is the implicit priority\n)\nrun stars\n\n# We can combine a dynamic 'pos' value with a dynamic 'color'\nanimation back = beacon(\n    color = rich_palette_color(colors=PALETTE_RAINBOW_W2, period=5s)\n    pos = cosine_osc(min_value = -1, max_value = strip_len - 2, duration = 5s)\n    beacon_size = 3       # small 3 pixels eye\n    slew_size = 2         # with 2 pixel shading around\n    priority = 5          # priority below 10 so it's on top of twinkle\n)\nrun back"
+            featured: 0,
+            code: "# @desc Moving rainbow beacon and stars\n\n# In this example we combine twinkling stars as background\n# and a moving beacon with a color that follows the rainbow palette\n\npalette rainbow_w2 = [0xFC0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0080FF, 0x8000FF, 0xCCCCCC, 0xFC0000]\n\n# @param density 0.5%..15%\n# @param speed 20ms..500ms\n# @param decay 0.5%..10%\nanim stars(color = 0xFFFFAA, density = 1%, speed = 100ms, decay = 3%) {\n  field glow\n  every speed {\n    glow = glow - decay\n    glow = max(glow, spark(density) * randx(12%, 100%))\n  }\n  draw color * glow\n}\n\nanim eye {\n  let pos = sin(saw(5s), 0.5px, len - 0.5px)\n  # the color and the position both change with time\n  draw rainbow_w2[saw(5s)] * blob(pos, 3px, 2px)\n}\n\n# `eye` is started last, so it is painted over the stars\nrun stars, eye\n"
         },
         {
             id: "chap_5_50_cylon_as_opacity",
@@ -179,15 +199,17 @@
             name: "Cylon As Opacity",
             description: "Moving beacon used as opacity filter on pattern",
             category: "5. Beacons & Moving",
-            code: "# @desc Moving beacon used as opacity filter on pattern\n# In this example we use the moving beacon as an opacity mask\n# on top of a pattern\n\n# Define 'strip_len' to make calculations\nset strip_len = strip_length()\n\n# Define a pattern that goes from red to blue to red across the strip\npalette red_blue_red_palette = [ red, 0x3333FF, red ]\n# Embed this raw palette into a rich_palette_color color provider\ncolor red_blue_red_color = rich_palette_color(colors=red_blue_red_palette)\n\n# Define a moving beacon to be used as an opacity mask\nanimation moving_eye = beacon(\n    color = white           # the color is not important, only the opacity counts here\n    pos = cosine_osc(min_value = -1, max_value = strip_len - 2, duration = 5s)\n    beacon_size = 3         # small 3 pixels eye\n    slew_size = 2           # with 2 pixel shading around\n)\n\n# The palette gradient animation is used with an animation as opacity\nanimation eye_pattern = palette_gradient(\n  color_source = red_blue_red_color   # the beacon animation used as opacity\n  # spatial_period = strip_len  # implicit\n  opacity = moving_eye\n)\nrun eye_pattern"
+            featured: 0,
+            code: "# @desc Moving beacon used as opacity filter on pattern\n\n# A pattern that goes from red to blue to red across the strip\npalette red_blue_red = [0xFF0000, 0x3333FF, 0xFF0000]\n\n# `palette[x]` gives a color for each LED, and `blob` gives an opacity for each LED:\n# the pattern is only visible through the moving eye.\nanim eye_pattern {\n  let pos = sin(saw(5s), 0.5px, len - 0.5px)\n  draw red_blue_red[x] * blob(pos, 3px, 2px)\n}\n\nrun eye_pattern\n"
         },
         {
             id: "chap_6_10_shutter",
             number: "6.10",
             name: "Shutter",
-            description: "Shutter left to right using beacon",
+            description: "Shutter left to right",
             category: "6. Shutters & Sequences",
-            code: "# @desc Shutter left to right using beacon\n\n# Define 'strip_len' to make calculations\nset strip_len = strip_length()\n\n# Define shutter_size as a sawtootgh from 0 to strip_len\nset shutter_size = sawtooth(min_value = 0, max_value = strip_len,\n                            duration = 1.5s)\n\n# Using beacon to move a shutter from left to right\n    animation shutter_lr_animation = beacon(\n    color = red\n    back_color = blue\n    pos = 0                         # Start from position 0 (left)\n    beacon_size = shutter_size      # Oscillating size from 0 to strip_len\n)\nrun shutter_lr_animation"
+            featured: 0,
+            code: "# @desc Shutter left to right\n\n# `saw(1.5s, len)` is a position that grows from 0 to the strip length in 1.5 seconds\nanim shutter_lr {\n  draw 0x0000FF\n  draw 0xFF0000 * bar(0, saw(1.5s, len))\n}\n\nrun shutter_lr\n"
         },
         {
             id: "chap_6_20_shutter_rotating_colors",
@@ -195,7 +217,8 @@
             name: "Shutter Rotating Colors",
             description: "Shutter left to right with rotating colors, using sequence",
             category: "6. Shutters & Sequences",
-            code: "# @desc Shutter left to right with rotating colors, using sequence\n\n# Define 'strip_len' to make calculations\nset strip_len = strip_length()\n\n# Set a global variable for 'period'\nset period = 1.5s\n\n# Define shutter_size as a sawtootgh from 0 to strip_len\nset shutter_size = sawtooth(min_value = 0, max_value = strip_len,\n                            duration = period)\n\n# Define 2 color providers cycling through palette rainbow with white\n# 'col2' is shifted by 1 color from 'col1'\ncolor col1 = color_cycle(colors=PALETTE_RAINBOW_W, period=0)\ncolor col2 = color_cycle(colors=PALETTE_RAINBOW_W, period=0)\ncol2.next = 1           # Writing 1 to 'next' actually advances the color\n\n# Using beacon to move a shutter from left to right\nanimation shutter_lr_animation = beacon(\n    color = col2                    # Use two rotating colors\n    back_color = col1               # Use two rotating colors\n    pos = 0                         # Start from position 0 (left)\n    beacon_size = shutter_size     \n     # Oscillating size from 0 to strip_len\n)\n\n# Define a sequence running forever\nsequence shutter_seq repeat forever {\n    restart shutter_size        # Make sure that shutter_size is synced with the sequence\n    play shutter_lr_animation for period    # Play animation\n    col1.next = 1               # set 'col1' to next color\n    col2.next = 1               # set 'col2' to next color\n}\nrun shutter_seq"
+            featured: 0,
+            code: "# @desc Shutter left to right with rotating colors, using sequence\n\npalette rainbow_w = [0xFC0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0080FF, 0x8000FF, 0xCCCCCC]\n\n# `step` is a plain number: it selects the two colors\n# @param period 300ms..5s\nanim shutter(period = 1.5s, step = 0) {\n  draw pick(rainbow_w, step)                                  # background: color number `step`\n  draw pick(rainbow_w, step + 1) * bar(0, saw(period, len))   # shutter: the next color\n}\n\n# A sequence runs statements over time. `loop` restarts it at the end.\n# `play NAME TIME` starts the animation, waits, then stops it. Each start resets the time `t`\n# of the animation, so the shutter starts again from 0.\n# `set` changes a parameter: here it moves to the next colors.\nseq shutter_seq loop {\n  play shutter shutter.period\n  set shutter.step += 1\n}\n\nrun shutter_seq\n"
         },
         {
             id: "chap_6_30_shutter_central_rotating_colors",
@@ -203,7 +226,8 @@
             name: "Shutter Central Rotating Colors",
             description: "Shutter central inout with rotating colors, using sequence",
             category: "6. Shutters & Sequences",
-            code: "# @desc Shutter central inout with rotating colors, using sequence\n\n# Define 'strip_len' to make calculations\nset strip_len = strip_length()\nset strip_len_2 = (strip_len + 1) / 2       # half length rounded\n\n# Set a global variable for 'period'\nset period = 1.5s\n\n# Define shutter_size as a sawtootgh from 0 to strip_len\nset shutter_size = sawtooth(min_value = 0, max_value = strip_len,\n                            duration = period)\n\n# Define 2 color providers cycling through palette rainbow with white\n# 'col2' is shifted by 1 color from 'col1'\ncolor col1 = color_cycle(colors=PALETTE_RAINBOW_W, period=0)\ncolor col2 = color_cycle(colors=PALETTE_RAINBOW_W, period=0)\ncol2.next = 1           # Writing 1 to 'next' actually advances the color\n\n# Using beacon to move a shutter from in to out\nanimation shutter_inout_animation = beacon(\n    color = col2                    # Use two rotating colors\n    back_color = col1               # Use two rotating colors\n    pos = strip_len_2 - (shutter_size + 1) / 2\n    beacon_size = shutter_size\n)\n\n# Use sequence to advance after each shutter animation\nsequence shutter_seq repeat forever {\n    restart shutter_size        # Make sure that shutter_size is synced with the sequence\n    play shutter_inout_animation for period\n    col1.next = 1               # set 'col1' to next color\n    col2.next = 1               # set 'col2' to next color\n}\nrun shutter_seq"
+            featured: 0,
+            code: "# @desc Shutter central inout with rotating colors, using sequence\n\npalette rainbow_w = [0xFC0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0080FF, 0x8000FF, 0xCCCCCC]\n\n# `blob` is centered: with the middle of the strip as center, the shutter opens to both sides\n# @param period 300ms..5s\nanim shutter(period = 1.5s, step = 0) {\n  draw pick(rainbow_w, step)\n  draw pick(rainbow_w, step + 1) * blob(len / 2, saw(period, len), 0)\n}\n\nseq shutter_seq loop {\n  play shutter shutter.period\n  set shutter.step += 1\n}\n\nrun shutter_seq\n"
         },
         {
             id: "chap_6_40_shutter_central_inoutin",
@@ -211,7 +235,8 @@
             name: "Shutter Central Inoutin",
             description: "Shutter central inout and outin with rotating colors, using sequence",
             category: "6. Shutters & Sequences",
-            code: "# @desc Shutter central inout and outin with rotating colors, using sequence\n\n# Define 'strip_len' to make calculations\nset strip_len = strip_length()\nset strip_len_2 = (strip_len + 1) / 2       # half length rounded\n\n# Set a global variable for 'period'\nset period = 1.5s\n\n# Define shutter_size as a sawtootgh from 0 to strip_len\nset shutter_size = sawtooth(min_value = 0, max_value = strip_len,\n                            duration = period)\n\n# Define 2 color providers cycling through palette rainbow with white\n# 'col2' is shifted by 1 color from 'col1'\ncolor col1 = color_cycle(colors=PALETTE_RAINBOW_W, period=0)\ncolor col2 = color_cycle(colors=PALETTE_RAINBOW_W, period=0)\ncol2.next = 1           # Writing 1 to 'next' actually advances the color\n\n# Using beacon to move a shutter from in to out\nanimation shutter_inout_animation = beacon(\n    color = col2                    # Use two rotating colors\n    back_color = col1               # Use two rotating colors\n    pos = strip_len_2 - (shutter_size + 1) / 2\n    beacon_size = shutter_size\n)\n\n# Similar but out to in\nanimation shutter_outin_animation = beacon(\n    color = col1\n    back_color = col2\n    pos = strip_len_2 - (strip_len - shutter_size + 1) / 2\n    beacon_size = strip_len - shutter_size\n)\n\nsequence shutter_seq repeat forever {\n    repeat col1.palette_size times {\n        restart shutter_size        # Make sure that shutter_size is synced with the sequence\n        play shutter_inout_animation for period\n        col1.next = 1               # set 'col1' to next color\n        col2.next = 1               # set 'col2' to next color\n    }\n    repeat col1.palette_size times {\n        restart shutter_size        # Make sure that shutter_size is synced with the sequence\n        play shutter_outin_animation for period\n        col1.next = 1               # set 'col1' to next color\n        col2.next = 1               # set 'col2' to next color\n    }\n}\nrun shutter_seq"
+            featured: 0,
+            code: "# @desc Shutter central inout and outin with rotating colors, using sequence\n\npalette rainbow_w = [0xFC0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0080FF, 0x8000FF, 0xCCCCCC]\n\n# `closing` is used as a flag: 0 opens from the center, 1 closes toward the center\n# @param period 300ms..5s\nanim shutter(period = 1.5s, step = 0, closing = 0) {\n  let size = saw(period, len)\n  if closing == 0 {\n    draw pick(rainbow_w, step)\n    draw pick(rainbow_w, step + 1) * blob(len / 2, size, 0)\n  } else {\n    draw pick(rainbow_w, step + 1)\n    draw pick(rainbow_w, step) * blob(len / 2, len - size, 0)\n  }\n}\n\n# `repeat` runs a block several times, here once for each color of the palette\nseq shutter_seq loop {\n  set shutter.closing = 0\n  repeat rainbow_w.count {\n    play shutter shutter.period\n    set shutter.step += 1\n  }\n  set shutter.closing = 1\n  repeat rainbow_w.count {\n    play shutter shutter.period\n    set shutter.step += 1\n  }\n}\n\nrun shutter_seq\n"
         },
         {
             id: "chap_7_10_crenel",
@@ -219,7 +244,8 @@
             name: "Crenel",
             description: "Crenel static",
             category: "7. Crenel Patterns",
-            code: "# @desc Crenel static\n\n# Define a simple crenel 2+2 red/blue\nanimation back = crenel(\n    color = red\n    back_color = blue\n    pulse_size = 2\n    low_size = 2\n)\nrun back"
+            featured: 0,
+            code: "# @desc Crenel static\n\n# `tile(4px)` is like `x`, but it goes from 0% to 100% every 4 LEDs, again and again.\n# Comparing it with a level gives a mask: 100% where the comparison is true, 0% elsewhere.\n# Here the mask is on for the first half of every 4 LEDs: 2 LEDs red, 2 LEDs blue.\nanim back {\n  draw 0x0000FF\n  draw 0xFF0000 * (tile(4px) < 50%)\n}\n\nrun back\n"
         },
         {
             id: "chap_7_20_crenel_nb_pulses",
@@ -227,7 +253,8 @@
             name: "Crenel Nb Pulses",
             description: "Crenel with variable number of pulses",
             category: "7. Crenel Patterns",
-            code: "# Crenel with variable number of pulses\n\nset strip_len = strip_length()\nset period = 4                    # pulse_size (2) + low_size (2)\nset max_pulses = (strip_len + period - 1) / period\n\nset nb_pulse = triangle(min_value = 0, max_value = max_pulses, duration = 2s)\n\nanimation back = crenel(\n    color = red\n    back_color = blue\n    pulse_size = 2\n    low_size = 2\n    nb_pulse = nb_pulse\n)\nrun back"
+            featured: 0,
+            code: "# @desc Crenel with variable number of pulses\n\nanim back {\n  # `len / 4px` is how many times 4 LEDs fit in the strip: a plain number.\n  # `tri(saw(2s), n)` goes from 0 to n and back in 2 seconds, in whole numbers here.\n  let pulses = tri(saw(2s), len / 4px + 2)\n  draw 0x0000FF\n  # two masks multiplied: the crenel, and the part of the strip that holds `pulses` periods\n  draw 0xFF0000 * (tile(4px) < 50%) * bar(0, pulses * 4px)\n}\n\nrun back\n"
         },
         {
             id: "chap_7_30_crenel_size",
@@ -235,7 +262,8 @@
             name: "Crenel Size",
             description: "Crenel static with variable size",
             category: "7. Crenel Patterns",
-            code: "# @desc Crenel static with variable size\n\n# Move from 0 to 5 and back\nset pulse_size = triangle(min_value = 0, max_value = 4, duration = 2s)\n\n# Define a simple crenel 2+2 red/blue\nanimation back = crenel(\n    color = red\n    back_color = blue\n    pulse_size = pulse_size\n    low_size = 2\n)\nrun back"
+            featured: 0,
+            code: "# @desc Crenel static with variable size\n\nanim back {\n  # size of the red part: from 0 to 4 LEDs and back in 2 seconds.\n  # Dividing a length by 1px gives a plain number of LEDs: this rounds the size to whole LEDs.\n  let pulse = (tri(saw(2s), 4px) + 0.5px) / 1px * 1px\n  # the blue part stays 2 LEDs, so the pattern repeats every `pulse + 2px`\n  # and the red part is the share `pulse / (pulse + 2px)` of it, which `scale` computes as a level\n  let share = scale(pulse, 0, pulse + 2px, 0%, 100%)\n  draw 0x0000FF\n  draw 0xFF0000 * (tile(pulse + 2px) < share)\n}\n\nrun back\n"
         },
         {
             id: "chap_7_40_crenel_colors",
@@ -243,7 +271,8 @@
             name: "Crenel Colors",
             description: "Crenel static with variable color",
             category: "7. Crenel Patterns",
-            code: "# @desc Crenel static with variable color\n\n# Define a color attribute that cycles over time, cycle is 5 seconds\ncolor rainbow_color = rich_palette_color(colors=PALETTE_RAINBOW_W2, period=5s)\n\n# Define a simple crenel 2+2\nanimation back = crenel(\n    color = rainbow_color\n    back_color = blue\n    pulse_size = 2\n    low_size = 2\n)\nrun back"
+            featured: 0,
+            code: "# @desc Crenel static with variable color\n\npalette rainbow_w2 = [0xFC0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0080FF, 0x8000FF, 0xCCCCCC, 0xFC0000]\n\n# The color of the crenel follows the palette in 5 seconds\nanim back {\n  draw 0x0000FF\n  draw rainbow_w2[saw(5s)] * (tile(4px) < 50%)\n}\n\nrun back\n"
         },
         {
             id: "chap_7_50_crenel_opacity",
@@ -251,35 +280,1034 @@
             name: "Crenel Opacity",
             description: "Crenel used as opacity mask",
             category: "7. Crenel Patterns",
-            code: "# @desc Crenel used as opacity mask\n\n# Set a blue background with low priority (background)\nanimation back = solid(color = blue, priority = 20)\nrun back\n\n# Define a simple crenel 2+2 opaque/transparent\nanimation mask = crenel(\n    color = white               # plain color since it's used as opacity mask\n    back_color = transparent    # background is transparent\n    pulse_size = 2\n    low_size = 2\n)\n\n# Define a smooth palette using PALETTE_RAINBOW_W (7 colors + white)\ncolor rainbow_rich_color = rich_palette_color(colors=PALETTE_RAINBOW_W, period=0)\n# Define a gradient across the whole strip and use crenel as opacity mask\nanimation pattern = palette_gradient(\n    color_source = rainbow_rich_color       # use the rainow pattern\n    shift_period = 2s                       # shifting over 2s\n    opacity = mask                          # mask it with crenel pattern\n)\nrun pattern"
+            featured: 0,
+            code: "# @desc Crenel used as opacity mask\n\npalette rainbow_w = [0xFC0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0080FF, 0x8000FF, 0xCCCCCC]\n\n# A rainbow that moves along the strip in 2 seconds, seen through the crenel mask.\n# The blue background shows where the mask is 0%.\nanim pattern {\n  draw 0x0000FF\n  draw rainbow_w[x + saw(2s)] * (tile(4px) < 50%)\n}\n\nrun pattern\n"
         },
         {
-            id: "chap_8_10_template_cylon_simple",
+            id: "chap_8_10_cylon_simple",
             number: "8.10",
-            name: "Template Cylon Simple",
-            description: "Template example for Cylon-style scanning eye",
-            category: "8. Templates",
-            code: "# @desc Template example for Cylon-style scanning eye\n\n# Define a full template with parameters: eye_color, back_color, period, priority\ntemplate animation cylon_eye {\n  param eye_color type color default red\n  param back_color type color default transparent\n  param period type time default 5s\n  param priority default 5\n\n  set strip_len = strip_length()\n\n  animation eye_animation = beacon(\n    color = eye_color\n    back_color = back_color\n    pos = cosine_osc(min_value = -1, max_value = strip_len - 2, duration = period)\n    beacon_size = 3       # small 3 pixels eye\n    slew_size = 2         # with 2 pixel shading around\n    priority = priority\n  )\n\n  run eye_animation\n}\n\nanimation eye = cylon_eye()\nrun eye"
+            name: "Cylon Simple",
+            description: "Two Cylon eyes from one reusable animation",
+            category: "8. Reusable animations",
+            featured: 0,
+            code: "# @desc Two Cylon eyes from one reusable animation\n\n# An animation with parameters is reusable: each copy of it gets its own values.\n# 0x00000000 is a transparent color (the first two digits are the opacity): it paints nothing.\n# @param period 500ms..10s\nanim cylon_eye(eye_color = 0xFF0000, back_color = 0x00000000, period = 5s) {\n  draw back_color\n  let pos = sin(saw(period), 0.5px, len - 0.5px)\n  draw eye_color * blob(pos, 3px, 2px)\n}\n\n# `anim NAME = OTHER(...)` makes a copy with its own parameters.\n# Parameters that are not given keep their default: the first eye is red and takes 5 seconds.\nanim red_eye = cylon_eye()\nanim green_eye = cylon_eye(eye_color = 0x00FF00, period = 3s)\n# The background is transparent, so both eyes show. The last one is painted on top.\nrun red_eye, green_eye\n"
         },
         {
-            id: "chap_8_20_template_color_cycle",
+            id: "chap_8_20_color_cycle",
             number: "8.20",
-            name: "Template Color Cycle",
+            name: "Color Cycle",
             description: "Rainbow colors cycling with custom palette",
-            category: "8. Templates",
-            code: "# @desc Rainbow colors cycling with custom palette\n\n# Define a full template with parameters: colors, period\ntemplate animation color_cycle2 {\n    param colors type palette\n    param period default 5s\n\n    # Define a color attribute that cycles over time, cycle is 5 seconds\n    color rainbow_color = color_cycle(colors=colors, period=period)\n\n    # Define a solid background with this dynamic color\n    animation back = solid(color=rainbow_color)\n    run back\n}\n\npalette rgb = [\n  0xFC0000        # Red\n  0x00FF00        # Green\n  0x0080FF        # Blue\n]\n\nanimation main = color_cycle2(colors = rgb, period = 2s)\nrun main"
+            category: "8. Reusable animations",
+            featured: 0,
+            code: "# @desc Rainbow colors cycling with custom palette\n\npalette rgb = [\n  0xFC0000        # Red\n  0x00FF00        # Green\n  0x0080FF        # Blue\n]\n\n# The palette is a parameter. Its default is a palette defined before.\n# @param period 500ms..20s\nanim color_cycle2(colors = rgb, period = 5s) {\n  draw pick(colors, t / (period / colors.count))\n}\n\n# A copy with another period\nanim main = color_cycle2(colors = rgb, period = 2s)\n\nrun main\n"
         },
         {
-            id: "chap_8_30_template_shutter_bidir_flags",
+            id: "chap_8_30_shutter_bidir_flags",
             number: "8.30",
-            name: "Template Shutter Bidir Flags",
-            description: "Template to illustrate the parameters and flags",
-            category: "8. Templates",
-            code: "# @desc Template to illustrate the parameters and flags\n\n# Define a template to package the shutter in-out-in from 6.40\n# with flags to enable or disable in-out or out-in\ntemplate animation shutter_bidir {\n  param colors type palette\n  param period default 2s\n  param inout type bool default true    # define to true to enable 'inout' part\n  param outin type bool default true    # define to true to enable 'outin' part\n\n  # since 'strip_length()' is a value provider, it must be assigned to a variable before being used\n  set strip_len = strip_length()\n  set strip_len_2 = (strip_len + 1) / 2       # half length rounded\n\n  # Define animated value for the size of the shutter, evolving linearly in time (sawtooth from 0% to 100%)\n  set shutter_size = sawtooth(min_value = 0, max_value = strip_len, duration = period)\n\n  # Define two rotating palettes, shifted by one color\n  color col1 = color_cycle(colors=colors, period=0)\n  color col2 = color_cycle(colors=colors, period=0)\n  col2.next = 1     # move 'col2' to the next color so it's shifte by one compared to 'col1'\n\n  # Shutter moving in in-out\n  animation shutter_inout_animation = beacon(\n    color = col2                    # Use two rotating colors\n    back_color = col1               # Use two rotating colors\n    pos = strip_len_2 - (shutter_size + 1) / 2\n    beacon_size = shutter_size\n  )\n\n  # shutter moving in out-in\n  animation shutter_outin_animation = beacon(\n    color = col1\n    back_color = col2\n    pos = strip_len_2 - (strip_len - shutter_size + 1) / 2\n    beacon_size = strip_len - shutter_size\n  )\n\n  # this is the overall sequence composed of two sub-sequences\n  # the first in ascending mode, the second in descending\n  sequence shutter_seq repeat forever {\n    if inout {                              # un only if 'ascending' is true\n      repeat col1.palette_size times {          # run the shutter animation\n        restart shutter_size                    # resync all times for this animation, to avoid temporal drift\n        play shutter_inout_animation for period    # run the animation\n        col1.next = 1                           # then move to next color for both palettes\n        col2.next = 1\n      }\n    }\n    if outin {                             # run only if 'descending' is true\n      repeat col1.palette_size times {\n        restart shutter_size\n        play shutter_outin_animation for period\n        col1.next = 1\n        col2.next = 1\n      }\n    }\n  }\n  run shutter_seq\n}\n\n# define a palette of rainbow colors including white with constant brightness\npalette rainbow_with_white = [\n  0xFC0000        # Red\n  0xFF8000        # Orange\n  0xFFFF00        # Yellow\n  0x00FF00        # Green\n  0x00FFFF        # Cyan\n  0x0080FF        # Blue\n  0x8000FF        # Violet\n  0xCCCCCC        # White\n]\n\nanimation main = shutter_bidir(colors = rainbow_with_white, period = 1.5s)\nrun main"
+            name: "Shutter Bidir Flags",
+            description: "Reusable shutter in-out-in, with parameters and flags",
+            category: "8. Reusable animations",
+            featured: 0,
+            code: "# @desc Reusable shutter in-out-in, with parameters and flags\n\npalette rainbow_with_white = [\n  0xFC0000        # Red\n  0xFF8000        # Orange\n  0xFFFF00        # Yellow\n  0x00FF00        # Green\n  0x00FFFF        # Cyan\n  0x0080FF        # Blue\n  0x8000FF        # Violet\n  0xCCCCCC        # White\n]\n\n# The same effect as chapter 6.40, without a sequence: the number of the shutter is\n# computed from the time, so the whole effect is one reusable animation.\n# `inout` and `outin` are flags: 1 enables that part, 0 disables it.\n# @param period 300ms..5s\n# @param inout 0..1\n# @param outin 0..1\nanim shutter_bidir(colors = rainbow_with_white, period = 2s, inout = 1, outin = 1) {\n  let n = t / period                    # number of the current shutter: 0, 1, 2...\n  let size = saw(period, len)           # its size grows from 0 to the strip length\n  # with both flags, the direction changes after each full round of the palette\n  let closing = outin && (!inout || n / colors.count % 2 == 1)\n  if closing {\n    draw pick(colors, n + 1)\n    draw pick(colors, n) * blob(len / 2, len - size, 0)\n  } else if inout {\n    draw pick(colors, n)\n    draw pick(colors, n + 1) * blob(len / 2, size, 0)\n  }\n}\n\nanim main = shutter_bidir(period = 1.5s)\n\nrun main\n"
+        },
+        {
+            id: "alternate",
+            number: "",
+            name: "Alternate",
+            description: "Alternate: two colors on every other LED, swapping places",
+            category: "Classics",
+            featured: 0,
+            code: "# @desc Alternate: two colors on every other LED, swapping places\n# @category Classics\n\n# @param step 100ms..5s\nanim alternate(color1 = 0xFF0000, color2 = 0x00FF00, step = 500ms) {\n  draw color1\n  draw color2 * ((tile(2px) + (t / step % 2) * 50%) < 50%)      # one LED out of 2, the other one at the next step\n}\n\nrun alternate\n"
+        },
+        {
+            id: "blink",
+            number: "",
+            name: "Blink",
+            description: "Blink: one color, on and off. With the option cycle, each blink takes the next color of a palette",
+            category: "Classics",
+            featured: 0,
+            code: "# @desc Blink: one color, on and off. With the option cycle, each blink takes the next color of a palette\n# @category Classics\n\n# the colors of the blinks when `cycle` is on\n# other colors for the palette below, which the simulator offers in a list\n# @palette Rainbow = [0xFF0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF]\n# @palette Red, green, blue = [0xFF0000, 0x00FF00, 0x0000FF]\n# @palette Warm = [0xFF0000, 0xFF5000, 0xFFA000, 0xFFE000, 0xFF2060]\n# @palette Cool = [0x00FFC0, 0x00C0FF, 0x0050FF, 0x8040FF, 0x00FF60]\n# @palette Pastel = [0xFFB0C8, 0xFFD8A0, 0xFFF4B0, 0xB0F0C8, 0xA8D8FF, 0xD0B0FF]\n# @palette Christmas = [0xFF0000, 0x00A020, 0xFFFFFF]\npalette colors = [0xFF0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF]\n\n# @param period 200ms..5s\n# @param cycle 0..1\nanim blink(color = 0xFF0000, period = 1s, cycle = 0) {\n  let lit = sq(saw(period))                             # on during the first half of the period\n  if cycle > 0 {\n    draw pick(colors, t / period) * lit                 # blink number 0, 1, 2... gives the color\n  } else {\n    draw color * lit\n  }\n}\n\nrun blink\n"
+        },
+        {
+            id: "breathe",
+            number: "",
+            name: "Breathe",
+            description: "Breathe: one color, brighter and dimmer like a slow breath",
+            category: "Classics",
+            featured: 0,
+            code: "# @desc Breathe: one color, brighter and dimmer like a slow breath\n# @category Classics\n\n# @param period 1s..15s\nanim breathe(color = 0xFF2000, period = 4s) {\n  draw color * sin(saw(period), 15%, 100%)\n}\n\nrun breathe\n"
+        },
+        {
+            id: "color_bands",
+            number: "",
+            name: "Color bands",
+            description: "Color bands: the colors of a palette side by side, turning slowly around the strip",
+            category: "Classics",
+            featured: 0,
+            code: "# @desc Color bands: the colors of a palette side by side, turning slowly around the strip\n# @category Classics\n\n# four flat colors: each one holds a quarter of the turn, with a short blend to the next\n# other colors for the palette below, which the simulator offers in a list\n# @palette Red, yellow, green, blue = [0xFF0000 @ 0%, 0xFF0000 @ 23%, 0xFFD000 @ 25%, 0xFFD000 @ 48%, 0x00C000 @ 50%, 0x00C000 @ 73%, 0x0040FF @ 75%, 0x0040FF @ 98%, 0xFF0000 @ 100%]\n# @palette Ice cream = [0xFF70A0 @ 0%, 0xFF70A0 @ 23%, 0xFFF0C0 @ 25%, 0xFFF0C0 @ 48%, 0x80E8B0 @ 50%, 0x80E8B0 @ 73%, 0x70B0FF @ 75%, 0x70B0FF @ 98%, 0xFF70A0 @ 100%]\n# @palette Sunset = [0xFF2000 @ 0%, 0xFF2000 @ 23%, 0xFF8000 @ 25%, 0xFF8000 @ 48%, 0xFFD000 @ 50%, 0xFFD000 @ 73%, 0xC02080 @ 75%, 0xC02080 @ 98%, 0xFF2000 @ 100%]\n# @palette Ocean = [0x0030A0 @ 0%, 0x0030A0 @ 23%, 0x0090D0 @ 25%, 0x0090D0 @ 48%, 0x00D0B0 @ 50%, 0x00D0B0 @ 73%, 0x80F0FF @ 75%, 0x80F0FF @ 98%, 0x0030A0 @ 100%]\npalette bands = [0xFF0000 @ 0%, 0xFF0000 @ 23%, 0xFFD000 @ 25%, 0xFFD000 @ 48%, 0x00C000 @ 50%, 0x00C000 @ 73%, 0x0040FF @ 75%, 0x0040FF @ 98%, 0xFF0000 @ 100%]\n\n# @param period 2s..2m\nanim color_bands(period = 12s) {\n  draw bands[x - saw(period)]\n}\n\nrun color_bands\n"
+        },
+        {
+            id: "color_fade",
+            number: "",
+            name: "Color fade",
+            description: "Color fade: the whole strip glides slowly through the colors of a palette",
+            category: "Classics",
+            featured: 0,
+            code: "# @desc Color fade: the whole strip glides slowly through the colors of a palette\n# @category Classics\n\n# the first color again at the end: the turn has no jump\n# other colors for the palette below, which the simulator offers in a list\n# @palette Rainbow = [0xFF0000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF, 0xFF0000]\n# @palette Red, green, blue = [0xFF0000, 0x00FF00, 0x0000FF, 0xFF0000]\n# @palette Warm = [0xFF0000, 0xFF6000, 0xFFC000, 0xFF3080, 0xFF0000]\n# @palette Cool = [0x0040FF, 0x00C0FF, 0x00FF90, 0x8040FF, 0x0040FF]\n# @palette Pastel = [0xFFB0C8, 0xFFD8A0, 0xFFF4B0, 0xB0F0C8, 0xA8D8FF, 0xD0B0FF, 0xFFB0C8]\n# @palette Sunset = [0x191970, 0x800080, 0xFF69B4, 0xFF8000, 0xFFFF00, 0x191970]\npalette fade_colors = [0xFF0000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF, 0xFF0000]\n\n# @param period 5s..10m\nanim color_fade(period = 30s) {\n  draw fade_colors[saw(period)]\n}\n\nrun color_fade\n"
+        },
+        {
+            id: "color_jump",
+            number: "",
+            name: "Color jump",
+            description: "Color jump: the whole strip jumps from one color of a palette to the next",
+            category: "Classics",
+            featured: 0,
+            code: "# @desc Color jump: the whole strip jumps from one color of a palette to the next\n# @category Classics\n\n# other colors for the palette below, which the simulator offers in a list\n# @palette Seven colors = [0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00, 0x00FFFF, 0xFF00FF, 0xFFFFFF]\n# @palette Red, green, blue = [0xFF0000, 0x00FF00, 0x0000FF]\n# @palette Warm = [0xFF0000, 0xFF5000, 0xFFA000, 0xFFE000, 0xFF2060]\n# @palette Cool = [0x00FFC0, 0x00C0FF, 0x0050FF, 0x8040FF, 0x00FF60]\n# @palette Pastel = [0xFFB0C8, 0xFFD8A0, 0xFFF4B0, 0xB0F0C8, 0xA8D8FF, 0xD0B0FF]\npalette jump_colors = [0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00, 0x00FFFF, 0xFF00FF, 0xFFFFFF]\n\n# @param step 200ms..10s\nanim color_jump(step = 1s) {\n  draw pick(jump_colors, t / step)          # color number 0, 1, 2... one more at each step\n}\n\nrun color_jump\n"
+        },
+        {
+            id: "color_loop",
+            number: "",
+            name: "Color loop",
+            description: "Color loop: the whole strip goes slowly through all the colors",
+            category: "Classics",
+            featured: 0,
+            code: "# @desc Color loop: the whole strip goes slowly through all the colors\n# @category Classics\n\n# @param period 5s..10m\n# @param saturation 0%..100%\nanim color_loop(period = 30s, saturation = 100%) {\n  draw hsv(saw(period), saturation, 100%)\n}\n\nrun color_loop\n"
+        },
+        {
+            id: "wipe",
+            number: "",
+            name: "Color wipe",
+            description: "Color wipe: the strip fills from the start, again and again. With the option cycle, each pass takes the next color of a palette",
+            category: "Classics",
+            featured: 0,
+            code: "# @desc Color wipe: the strip fills from the start, again and again. With the option cycle, each pass takes the next color of a palette\n# @category Classics\n\n# the colors of the passes when `cycle` is on\n# other colors for the palette below, which the simulator offers in a list\n# @palette Rainbow = [0xFF0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF]\n# @palette Red, green, blue = [0xFF0000, 0x00FF00, 0x0000FF]\n# @palette Warm = [0xFF0000, 0xFF5000, 0xFFA000, 0xFFE000, 0xFF2060]\n# @palette Cool = [0x00FFC0, 0x00C0FF, 0x0050FF, 0x8040FF, 0x00FF60]\n# @palette Pastel = [0xFFB0C8, 0xFFD8A0, 0xFFF4B0, 0xB0F0C8, 0xA8D8FF, 0xD0B0FF]\n# @palette Christmas = [0xFF0000, 0x00A020, 0xFFFFFF]\npalette colors = [0xFF0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF]\n\n# @param period 500ms..10s\n# @param cycle 0..1\nanim wipe(color = 0x00FF00, period = 2s, cycle = 0) {\n  let zone = bar(0, saw(period, len))\n  if cycle > 0 {\n    let pass = t / period                               # 0, 1, 2...\n    if pass > 0 { draw pick(colors, pass - 1) }         # the color of the pass before stays under\n    draw pick(colors, pass) * zone\n  } else {\n    draw color * zone\n  }\n}\n\nrun wipe\n"
+        },
+        {
+            id: "fill_and_empty",
+            number: "",
+            name: "Fill and empty",
+            description: "Fill and empty: the color fills the strip from the start, then leaves it the same way. With the option cycle, each round takes the next color of a palette",
+            category: "Classics",
+            featured: 0,
+            code: "# @desc Fill and empty: the color fills the strip from the start, then leaves it the same way. With the option cycle, each round takes the next color of a palette\n# @category Classics\n\n# the colors of the rounds when `cycle` is on\n# other colors for the palette below, which the simulator offers in a list\n# @palette Rainbow = [0xFF0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF]\n# @palette Red, green, blue = [0xFF0000, 0x00FF00, 0x0000FF]\n# @palette Warm = [0xFF0000, 0xFF5000, 0xFFA000, 0xFFE000, 0xFF2060]\n# @palette Cool = [0x00FFC0, 0x00C0FF, 0x0050FF, 0x8040FF, 0x00FF60]\n# @palette Pastel = [0xFFB0C8, 0xFFD8A0, 0xFFF4B0, 0xB0F0C8, 0xA8D8FF, 0xD0B0FF]\n# @palette Christmas = [0xFF0000, 0x00A020, 0xFFFFFF]\npalette colors = [0xFF0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF]\n\n# @param period 1s..20s\n# @param cycle 0..1\nanim fill_and_empty(color = 0x00FF60, period = 4s, cycle = 0) {\n  let p = saw(period)\n  # the front runs to the end during the first half of the period, the back during the second half\n  let zone = bar(scale(p, 50%, 100%, 0, len), scale(p, 0%, 50%, 0, len))\n  if cycle > 0 {\n    draw pick(colors, t / period) * zone                # round number 0, 1, 2... gives the color\n  } else {\n    draw color * zone\n  }\n}\n\nrun fill_and_empty\n"
+        },
+        {
+            id: "rainbow",
+            number: "",
+            name: "Rainbow",
+            description: "Rainbow: all the colors, scrolling toward the end of the strip",
+            category: "Classics",
+            featured: 0,
+            code: "# @desc Rainbow: all the colors, scrolling toward the end of the strip\n# @category Classics\n\n# @param period 500ms..10s\nanim rainbow_scroll(period = 10s) {\n  draw rainbow[x - saw(period)]\n}\n\nrun rainbow_scroll\n"
+        },
+        {
+            id: "wipe_colors",
+            number: "",
+            name: "Random wipes",
+            description: "Random wipes: each wipe covers the strip with a new random color",
+            category: "Classics",
+            featured: 0,
+            code: "# @desc Random wipes: each wipe covers the strip with a new random color\n# @category Classics\n\n# @param period 500ms..10s\nanim wipe_colors(period = 2s) {\n  var under = 0x000000, over = 0xFF0000, pass = -1\n  if t / period != pass {                # a new pass: the color that covered the strip is now under\n    pass = t / period\n    under = over\n    over = hsv(rand(100%), 100%, 100%)\n  }\n  draw under\n  draw over * bar(0, saw(period, len))\n}\n\nrun wipe_colors\n"
+        },
+        {
+            id: "solid",
+            number: "",
+            name: "Solid",
+            description: "Solid: one color of your choice",
+            category: "Classics",
+            featured: 0,
+            code: "# @desc Solid: one color of your choice\n# @category Classics\n\n# @param level 5%..100%\nanim solid(color = 0xFF6000, level = 100%) {\n  draw color * level\n}\n\nrun solid\n"
+        },
+        {
+            id: "strobe",
+            number: "",
+            name: "Strobe",
+            description: "Strobe: short flashes",
+            category: "Classics",
+            featured: 0,
+            code: "# @desc Strobe: short flashes\n# @category Classics\n\n# @param period 200ms..2s\nanim strobe(color = 0xFFFFFF, period = 500ms) {\n  if t % period < 40ms { draw color }\n}\n\nrun strobe\n"
+        },
+        {
+            id: "sweep",
+            number: "",
+            name: "Sweep",
+            description: "Sweep: one color spreads over the other, then gives the strip back",
+            category: "Classics",
+            featured: 0,
+            code: "# @desc Sweep: one color spreads over the other, then gives the strip back\n# @category Classics\n\n# @param period 500ms..15s\nanim sweep(color1 = 0xFF4000, color2 = 0x0040FF, period = 4s) {\n  draw color1\n  draw color2 * bar(0, tri(saw(period), 0, len))\n}\n\nrun sweep\n"
+        },
+        {
+            id: "chase",
+            number: "",
+            name: "Theater chase",
+            description: "Theater chase: 3 LEDs on, 3 off, moving to the end",
+            category: "Classics",
+            featured: 0,
+            code: "# @desc Theater chase: 3 LEDs on, 3 off, moving to the end\n# @category Classics\n\n# @param period 100ms..3s\nanim chase(color = 0xFFAA00, period = 600ms) {\n  draw color * sq(tile(6px) - saw(period))\n}\n\nrun chase\n"
+        },
+        {
+            id: "wipe_center",
+            number: "",
+            name: "Wipe from the center",
+            description: "Wipe from the center: the color opens from the middle to both ends, again and again. With the option cycle, each pass takes the next color of a palette",
+            category: "Classics",
+            featured: 0,
+            code: "# @desc Wipe from the center: the color opens from the middle to both ends, again and again. With the option cycle, each pass takes the next color of a palette\n# @category Classics\n\n# the colors of the passes when `cycle` is on\n# other colors for the palette below, which the simulator offers in a list\n# @palette Rainbow = [0xFF0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF]\n# @palette Red, green, blue = [0xFF0000, 0x00FF00, 0x0000FF]\n# @palette Warm = [0xFF0000, 0xFF5000, 0xFFA000, 0xFFE000, 0xFF2060]\n# @palette Cool = [0x00FFC0, 0x00C0FF, 0x0050FF, 0x8040FF, 0x00FF60]\n# @palette Pastel = [0xFFB0C8, 0xFFD8A0, 0xFFF4B0, 0xB0F0C8, 0xA8D8FF, 0xD0B0FF]\n# @palette Christmas = [0xFF0000, 0x00A020, 0xFFFFFF]\npalette colors = [0xFF0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF]\n\n# @param period 500ms..10s\n# @param cycle 0..1\nanim wipe_center(color = 0xFF00A0, period = 2s, cycle = 0) {\n  let zone = blob(len / 2, saw(period, len), 0)         # a zone around the middle, as wide as the clock says\n  if cycle > 0 {\n    let pass = t / period                               # 0, 1, 2...\n    if pass > 0 { draw pick(colors, pass - 1) }         # the color of the pass before stays under\n    draw pick(colors, pass) * zone\n  } else {\n    draw color * zone\n  }\n}\n\nrun wipe_center\n"
+        },
+        {
+            id: "wipe_reverse",
+            number: "",
+            name: "Wipe from the end",
+            description: "Wipe from the end: the color takes the strip from the last LED to the first, again and again. With the option cycle, each pass takes the next color of a palette",
+            category: "Classics",
+            featured: 0,
+            code: "# @desc Wipe from the end: the color takes the strip from the last LED to the first, again and again. With the option cycle, each pass takes the next color of a palette\n# @category Classics\n\n# the colors of the passes when `cycle` is on\n# other colors for the palette below, which the simulator offers in a list\n# @palette Rainbow = [0xFF0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF]\n# @palette Red, green, blue = [0xFF0000, 0x00FF00, 0x0000FF]\n# @palette Warm = [0xFF0000, 0xFF5000, 0xFFA000, 0xFFE000, 0xFF2060]\n# @palette Cool = [0x00FFC0, 0x00C0FF, 0x0050FF, 0x8040FF, 0x00FF60]\n# @palette Pastel = [0xFFB0C8, 0xFFD8A0, 0xFFF4B0, 0xB0F0C8, 0xA8D8FF, 0xD0B0FF]\n# @palette Christmas = [0xFF0000, 0x00A020, 0xFFFFFF]\npalette colors = [0xFF0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF]\n\n# @param period 500ms..10s\n# @param cycle 0..1\nanim wipe_reverse(color = 0x00A0FF, period = 2s, cycle = 0) {\n  let zone = bar(len - saw(period, len), len)\n  if cycle > 0 {\n    let pass = t / period                               # 0, 1, 2...\n    if pass > 0 { draw pick(colors, pass - 1) }         # the color of the pass before stays under\n    draw pick(colors, pass) * zone\n  } else {\n    draw color * zone\n  }\n}\n\nrun wipe_reverse\n"
+        },
+        {
+            id: "wipe_inward",
+            number: "",
+            name: "Wipe to the center",
+            description: "Wipe to the center: the color comes in from both ends and meets in the middle. With the option cycle, each pass takes the next color of a palette",
+            category: "Classics",
+            featured: 0,
+            code: "# @desc Wipe to the center: the color comes in from both ends and meets in the middle. With the option cycle, each pass takes the next color of a palette\n# @category Classics\n\n# the colors of the passes when `cycle` is on\n# other colors for the palette below, which the simulator offers in a list\n# @palette Rainbow = [0xFF0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF]\n# @palette Red, green, blue = [0xFF0000, 0x00FF00, 0x0000FF]\n# @palette Warm = [0xFF0000, 0xFF5000, 0xFFA000, 0xFFE000, 0xFF2060]\n# @palette Cool = [0x00FFC0, 0x00C0FF, 0x0050FF, 0x8040FF, 0x00FF60]\n# @palette Pastel = [0xFFB0C8, 0xFFD8A0, 0xFFF4B0, 0xB0F0C8, 0xA8D8FF, 0xD0B0FF]\n# @palette Christmas = [0xFF0000, 0x00A020, 0xFFFFFF]\npalette colors = [0xFF0000, 0xFF8000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF]\n\n# @param period 500ms..10s\n# @param cycle 0..1\nanim wipe_inward(color = 0xFFC000, period = 2s, cycle = 0) {\n  let reach = saw(period, len / 2)                      # how far each side has come\n  let zone = bar(0, reach) + bar(len - reach, len)\n  if cycle > 0 {\n    let pass = t / period                               # 0, 1, 2...\n    if pass > 0 { draw pick(colors, pass - 1) }         # the color of the pass before stays under\n    draw pick(colors, pass) * zone\n  } else {\n    draw color * zone\n  }\n}\n\nrun wipe_inward\n"
+        },
+        {
+            id: "fire_both_ends",
+            number: "",
+            name: "Fire from both ends",
+            description: "Fire from both ends: two Fire2012 flames that burn toward the middle, for a strip around a frame",
+            category: "Fire and warm light",
+            featured: 1,
+            code: "# @desc Fire from both ends: two Fire2012 flames that burn toward the middle, for a strip around a frame\n# @category Fire and warm light\n# @featured 1\n\n# other colors for the palette below, which the simulator offers in a list\n# @palette Fire = [0x000000, 0xFF0000, 0xFFFF00, 0xFFFFFF]\n# @palette Embers = [0x000000, 0x800000, 0xFF4500, 0xFFD000]\n# @palette Gas flame = [0x000000, 0x0000B0, 0x0070FF, 0x90E8FF, 0xFFFFFF]\n# @palette Emerald = [0x000000, 0x006010, 0x20E040, 0xD0FFB0]\n# @palette Violet = [0x000000, 0x500090, 0xD030FF, 0xFFC0FF]\npalette heat_colors = [0x000000, 0xFF0000, 0xFFFF00, 0xFFFFFF]\n\n# @param cooling 20..100\n# @param sparking 50..200\nanim fire_both_ends(cooling = 75, sparking = 120) {\n  field up, down                            # the heat of the flame from the start, and from the end\n  every 16ms {\n    let cool = cooling * 20 / (len / 1px) + 2     # each flame has half of the strip: it cools twice as fast\n    let base = bar(0, 2px)                  # embers: the two LEDs at each end never go black\n    let top = bar(len - 2px, len)\n    up = up - randx(cool)\n    down = down - randx(cool)\n    up = (shift(up, 1) * 33.5% + shift(up, 2) * 67%) * (100% - base) + max(up, 20%) * base\n    down = (shift(down, -1) * 33.5% + shift(down, -2) * 67%) * (100% - top) + max(down, 20%) * top\n    if rand(255) < sparking { up[rand(4)] += rand(160, 255) }\n    if rand(255) < sparking { down[len / 1px - 1 - rand(4)] += rand(160, 255) }\n  }\n  draw heat_colors[max(up, down)]\n}\n\nrun fire_both_ends\n"
+        },
+        {
+            id: "fire2012",
+            number: "",
+            name: "Fire2012",
+            description: "Fire2012: the classic FastLED fire simulation, step for step, with embers at the base",
+            category: "Fire and warm light",
+            featured: 2,
+            code: "# @desc Fire2012: the classic FastLED fire simulation, step for step, with embers at the base\n# @category Fire and warm light\n# @featured 2\n\n# The colors of FastLED's HeatColor(): black, red, yellow, white\n# other colors for the palette below, which the simulator offers in a list\n# @palette Fire = [0x000000, 0xFF0000, 0xFFFF00, 0xFFFFFF]\n# @palette Embers = [0x000000, 0x800000, 0xFF4500, 0xFFD000]\n# @palette Gas flame = [0x000000, 0x0000B0, 0x0070FF, 0x90E8FF, 0xFFFFFF]\n# @palette Emerald = [0x000000, 0x006010, 0x20E040, 0xD0FFB0]\n# @palette Violet = [0x000000, 0x500090, 0xD030FF, 0xFFC0FF]\npalette heat_colors = [0x000000, 0xFF0000, 0xFFFF00, 0xFFFFFF]\n\n# cooling:  how much the air cools as it rises. Less cooling = taller flames. FastLED suggests 20 to 100.\n# sparking: chance (out of 255) that a new spark is lit at each step. FastLED suggests 50 to 200.\n# @param cooling 20..100\n# @param sparking 50..200\nanim fire2012(cooling = 55, sparking = 120) {\n  field heat                                # the temperature of each LED, kept from frame to frame\n  every 16ms {                              # FastLED runs it 60 times per second\n    # Step 1. Cool down every LED a little, by a random amount that depends on the strip length\n    heat = heat - randx(cooling * 10 / (len / 1px) + 2)\n\n    # Step 2. Heat drifts up and diffuses: each LED becomes 1/3 of the LED below and 2/3 of\n    # the one two below. The first two LEDs have nothing below them and keep their heat.\n    # (33.5% and not 33%: each of the two products is rounded down, the extra half percent\n    # makes up for it, so the flames are as tall as with FastLED's single division by 3)\n    #\n    # One change from FastLED: the first two LEDs are embers that never cool below 20%.\n    # In the original they are only heated by the sparks that land on them, so they go\n    # black from time to time, often on a short strip (17% of the time on 30 LEDs).\n    let base = bar(0, 2px)\n    heat = (shift(heat, 1) * 33.5% + shift(heat, 2) * 67%) * (100% - base) + max(heat, 20%) * base\n\n    # Step 3. Randomly ignite a new spark near the bottom\n    if rand(255) < sparking { heat[rand(7)] += rand(160, 255) }\n  }\n  # Step 4. Map the heat of each LED to a color\n  draw heat_colors[heat]\n}\n\nrun fire2012\n"
+        },
+        {
+            id: "dinner_warm_glow",
+            number: "",
+            name: "Dinner warm glow",
+            description: "Dinner warm glow: a lava lamp for a dinner with friends, golden and red blobs wandering over red and amber",
+            category: "Fire and warm light",
+            featured: 7,
+            code: "# @desc Dinner warm glow: a lava lamp for a dinner with friends, golden and red blobs wandering over red and amber\n# @category Fire and warm light\n# @featured 7\n\n# Designed for a 66-LED strip under the top of a sideboard (oak + grey doors).\n# Movement is slow, irregular and low contrast so it stays discreet.\n#\n# Every moving value is a `drift`: a smooth random value that eases to a new random\n# target every period. Blobs drift, slow down, change direction and fade in and out\n# at irregular times, like wax in a lava lamp.\n#\n# Positions have a finer step than one LED and the blobs have soft edges, so slow\n# movements glide smoothly instead of jumping one LED at a time.\n\n# Base palette, looped (first color = last color) so the background has no seam\npalette dinner_lava = [\n  0xD03C1A @ 0      # Red\n  0xF57A2C @ 60     # Orange red\n  0xFF9030 @ 110    # Amber\n  0xEC6432 @ 150    # Coral red\n  0xB02E14 @ 205    # Deep red\n  0xD03C1A @ 255    # Red (loop back)\n]\n\n# `speed` is the global speed: 100% is the reference, 150% is 50% faster.\n# Dividing a time by it shortens every period.\n# @param speed 50%..300%\nanim lava(speed = 150%) {\n  # 1. Background: the palette spread over the strip, sloshing randomly along it,\n  # 2. with an irregular, gentle breathing between 80% and 100%\n  draw dinner_lava[x + drift(20s / speed)] * drift(10s / speed, 80%, 100%)\n\n  # 3. Lava blobs, the last one on top. For each: color,\n  #    blob(wandering center, width of the core, soft edge), wandering opacity\n  draw 0xD84422 * blob(drift(18s / speed, 3px, len - 7px), 6px, 12px) * drift(14s / speed, 24%, 59%)       # wide red\n  draw 0xA82A12 * blob(drift(12s / speed, 6.5px, len - 7.5px), 5px, 9px) * drift(11s / speed, 31%, 71%)    # deep red \"wax\"\n  draw 0xFFE4BC * blob(drift(11s / speed, 5px, len - 3px), 2px, 8px) * drift(12s / speed, 43%, 88%)        # pale cream\n  draw 0xFFDA9C * blob(drift(14s / speed, 2px, len - 6px), 4px, 10px) * drift(10s / speed, 55%, 94%)       # light gold\n}\n\nrun lava\n"
+        },
+        {
+            id: "blue_fire",
+            number: "",
+            name: "Blue fire",
+            description: "Blue fire: the Fire2012 simulation with the colors of a gas flame",
+            category: "Fire and warm light",
+            featured: 0,
+            code: "# @desc Blue fire: the Fire2012 simulation with the colors of a gas flame\n# @category Fire and warm light\n\npalette gas_colors = [0x000000, 0x0000B0, 0x0070FF, 0x90E8FF, 0xFFFFFF]\n\n# @param cooling 20..100\n# @param sparking 50..200\nanim blue_fire(cooling = 55, sparking = 120) {\n  field heat\n  every 16ms {\n    heat = heat - randx(cooling * 10 / (len / 1px) + 2)             # cool down\n    let base = bar(0, 2px)\n    heat = (shift(heat, 1) * 33.5% + shift(heat, 2) * 67%) * (100% - base) + max(heat, 20%) * base    # rise\n    if rand(255) < sparking { heat[rand(7)] += rand(160, 255) }     # new spark near the base\n  }\n  draw gas_colors[heat]\n}\n\nrun blue_fire\n"
+        },
+        {
+            id: "candle",
+            number: "",
+            name: "Candle",
+            description: "Candle: warm color with a random flicker",
+            category: "Fire and warm light",
+            featured: 0,
+            code: "# @desc Candle: warm color with a random flicker\n# @category Fire and warm light\n\nanim candle(color = 0xFF9329) {\n  draw color * drift(150ms, 55%, 100%)\n}\n\nrun candle\n"
+        },
+        {
+            id: "candles",
+            number: "",
+            name: "Candles",
+            description: "Candles: a row of small flames, each one flickering on its own",
+            category: "Fire and warm light",
+            featured: 0,
+            code: "# @desc Candles: a row of small flames, each one flickering on its own\n# @category Fire and warm light\n\n# @param spacing 3px..15px\n# @param calm 60ms..600ms\nanim candles(color = 0xFF8A1E, spacing = 6px, calm = 160ms) {\n  let flame = sin(tile(spacing))                                  # one soft flame every `spacing`\n  let flicker = noise(tile(spacing) + 50%, calm) * 65% + 35%      # one random level per flame, never below 35%\n  draw color * flame * flicker\n  draw 0xFFE0A0 * (flame - 60%) * flicker add                     # the heart of each flame is paler\n}\n\nrun candles\n"
+        },
+        {
+            id: "embers",
+            number: "",
+            name: "Embers",
+            description: "Embers: a bed of coals that glows unevenly, with a spark now and then",
+            category: "Fire and warm light",
+            featured: 0,
+            code: "# @desc Embers: a bed of coals that glows unevenly, with a spark now and then\n# @category Fire and warm light\n\npalette ember_colors = [0x000000, 0x3A0000, 0xA01800, 0xFF5A00, 0xFFC040]\n\n# @param glow 20%..100%\n# @param sparks 0%..3%\nanim embers(glow = 80%, sparks = 0.4%) {\n  field pop\n  every 40ms { pop = max(pop * 80%, spark(sparks)) }              # a spark pops and fades quickly\n  # two layers of slow noise multiplied: mostly dark red, with hot spots that come and go\n  draw ember_colors[noise(tile(7px), 5s) * (noise(tile(4px), 1700ms) * 50% + 50%)] * glow\n  draw 0xFFD060 * pop add\n}\n\nrun embers\n"
+        },
+        {
+            id: "fire",
+            number: "",
+            name: "Fire",
+            description: "Fire: heat rises from the start of the strip, spreads and cools (less cooling = taller flames)",
+            category: "Fire and warm light",
+            featured: 0,
+            code: "# @desc Fire: heat rises from the start of the strip, spreads and cools (less cooling = taller flames)\n# @category Fire and warm light\n\npalette heat_pal = [0x000000, 0x800000, 0xFF4500, 0xFFFF00]\n\n# @param cooling 2%..20%\n# @param sparking 5%..100%\nanim fire(cooling = 6%, sparking = 50%) {\n  field heat\n  every 40ms {\n    heat = max(blur(shift(heat, 1), 15%), heat * 92%) - randx(cooling)  # rise and spread, keep embers, cool\n    if rand(100%) < sparking { heat[rand(3)] += rand(60%, 100%) }       # new spark at the base\n  }\n  draw heat_pal[heat]\n}\n\nrun fire\n"
+        },
+        {
+            id: "fireside",
+            number: "",
+            name: "Fireside",
+            description: "Fireside: the glow of a fire on a wall, without the flames",
+            category: "Fire and warm light",
+            featured: 0,
+            code: "# @desc Fireside: the glow of a fire on a wall, without the flames\n# @category Fire and warm light\n\npalette hearth = [0x802000, 0xD04000, 0xFF7010, 0xFFA030, 0xD04000, 0x802000]\n\n# @param calm 30%..300%\nanim fireside(calm = 100%) {\n  # slow color zones, a faster uneven brightness, and a flicker of the whole strip\n  draw hearth[noise(x * 2, 1500ms * calm)] * (noise(x * 3, 400ms * calm) * 40% + 60%) * drift(250ms * calm, 75%, 100%)\n}\n\nrun fireside\n"
+        },
+        {
+            id: "lava_flow",
+            number: "",
+            name: "Lava flow",
+            description: "Lava flow: molten rock creeping along the strip under a dark crust",
+            category: "Fire and warm light",
+            featured: 0,
+            code: "# @desc Lava flow: molten rock creeping along the strip under a dark crust\n# @category Fire and warm light\n\npalette molten = [0x180000, 0x700000, 0xE02000, 0xFF7000, 0xFFD040]\n\n# @param speed 30%..400%\nanim lava_flow(speed = 100%) {\n  draw molten[noise(tile(16px), 9s / speed, 24s / speed)]                           # wide zones, sliding to the end\n  draw 0xFFE080 * (noise(tile(5px), 3s / speed, 14s / speed) - 70%) add             # bright veins, sliding faster\n}\n\nrun lava_flow\n"
+        },
+        {
+            id: "lava_lamp",
+            number: "",
+            name: "Lava lamp",
+            description: "Lava lamp: slow random blobs with soft edges over a sloshing background",
+            category: "Fire and warm light",
+            featured: 0,
+            code: "# @desc Lava lamp: slow random blobs with soft edges over a sloshing background\n# @category Fire and warm light\n\npalette lava = [0xD03C1A, 0xF57A2C, 0xFF9030, 0xEC6432, 0xB02E14, 0xD03C1A]\n\n# @param period 5s..60s\nanim lava_lamp(period = 20s) {\n  draw lava[x + drift(period)] * drift(period / 2, 80%, 100%)\n  draw 0xD84422 * blob(drift(18s, 3px, len - 3px), 6px, 12px) * drift(14s, 25%, 60%)\n  draw 0xA82A12 * blob(drift(12s, 6px, len - 6px), 5px, 9px) * drift(11s, 30%, 70%)\n  draw 0xFFE4BC * blob(drift(11s, 5px, len - 3px), 2px, 8px) * drift(12s, 45%, 90%)\n  draw 0xFFDA9C * blob(drift(14s, 2px, len - 6px), 4px, 10px) * drift(10s, 55%, 95%)\n}\n\nrun lava_lamp\n"
+        },
+        {
+            id: "northern_lights",
+            number: "",
+            name: "Northern lights",
+            description: "Northern lights: slow green curtains with violet edges, and now and then a brighter streak",
+            category: "Water, sky and nature",
+            featured: 3,
+            code: "# @desc Northern lights: slow green curtains with violet edges, and now and then a brighter streak\n# @category Water, sky and nature\n# @featured 3\n\n# other colors for the palette below, which the simulator offers in a list\n# @palette Green and violet = [0x002818, 0x00C060, 0x40FFB0, 0x8040FF, 0x002818]\n# @palette Rose = [0x200818, 0xC02050, 0xFF70A0, 0x8040FF, 0x200818]\n# @palette Ice blue = [0x001028, 0x0060C0, 0x40D0FF, 0x80FFE0, 0x001028]\npalette aurora = [0x002818, 0x00C060, 0x40FFB0, 0x8040FF, 0x002818]\n\n# @param speed 30%..400%\nanim northern_lights(speed = 100%) {\n  # curtains: the palette indexed by slow noise, with an uneven brightness\n  draw aurora[noise(x * 2, 12s / speed, 60s / speed)] * noise(x * 3, 7s / speed)\n  # a pale streak that wanders and comes and goes\n  draw 0xC0FFE0 * blob(drift(9s / speed, 0, len), 2px, 10px) * drift(5s / speed, 0%, 50%) add\n}\n\nrun northern_lights\n"
+        },
+        {
+            id: "pacifica",
+            number: "",
+            name: "Pacifica",
+            description: "Pacifica: gentle blue-green ocean waves (after the FastLED effect by Mark Kriegsman and Mary Corey March)",
+            category: "Water, sky and nature",
+            featured: 4,
+            code: "# @desc Pacifica: gentle blue-green ocean waves (after the FastLED effect by Mark Kriegsman and Mary Corey March)\n# @category Water, sky and nature\n# @featured 4\n\npalette pacific_a = [0x000507, 0x000409, 0x00030B, 0x00030D, 0x000210, 0x000212, 0x000114, 0x000117,\n                     0x000019, 0x00001C, 0x000026, 0x000031, 0x00003B, 0x000046, 0x14554B, 0x28AA50]\npalette pacific_b = [0x000507, 0x000409, 0x00030B, 0x00030D, 0x000210, 0x000212, 0x000114, 0x000117,\n                     0x000019, 0x00001C, 0x000026, 0x000031, 0x00003B, 0x000046, 0x0C5F52, 0x19BE5F]\npalette pacific_c = [0x000208, 0x00030E, 0x000514, 0x00061A, 0x000820, 0x000927, 0x000B2D, 0x000C33,\n                     0x000E39, 0x001040, 0x001450, 0x001860, 0x001C70, 0x002080, 0x1040BF, 0x2060FF]\n\n# @param speed 30%..400%\nanim pacifica(speed = 100%) {\n  draw 0x02060A\n  # Four layers of waves of different lengths and speeds, added together. Each palette is dark\n  # blue with a bright crest at its far end, reached at the top of a wave. A slow noise makes\n  # each layer swell and sink, so that the crests come and go\n  draw pacific_a[sin(tile(22px) + saw(7s / speed)) * (noise(x * 2, 9s / speed) * 40% + 60%)] add\n  draw pacific_b[sin(tile(15px) - saw(9s / speed)) * (noise(x * 3, 7s / speed) * 40% + 60%)] add\n  draw pacific_c[sin(tile(31px) - saw(13s / speed))] add\n  draw pacific_c[sin(tile(18px) + saw(17s / speed)) * (noise(x * 2, 11s / speed) * 50% + 50%)] * 80% add\n  # whitecaps where two crests meet\n  draw 0x90FFE8 * (sin(tile(22px) + saw(7s / speed)) * sin(tile(15px) - saw(9s / speed)) - 75%) add\n}\n\nrun pacifica\n"
+        },
+        {
+            id: "thunderstorm",
+            number: "",
+            name: "Thunderstorm",
+            description: "Thunderstorm: dark drifting clouds, and lightning that strikes somewhere and flickers",
+            category: "Water, sky and nature",
+            featured: 10,
+            code: "# @desc Thunderstorm: dark drifting clouds, and lightning that strikes somewhere and flickers\n# @category Water, sky and nature\n# @featured 10\n\npalette clouds = [0x02030A, 0x0A1024, 0x1C2448, 0x0A1024, 0x02030A]\n\n# @param rate 0.5%..10%\nanim thunderstorm(rate = 2%) {\n  var pos = 0px, width = 4px, flash = 0%\n  every 20ms {\n    flash = flash * 75%\n    if flash > 20% && rand(100%) < 12% { flash = 100% }       # the same strike flickers a few times\n    if flash < 3% && rand(100%) < rate {                      # a new strike, somewhere else\n      pos = rand(len)\n      width = rand(3px, len / 3)\n      flash = 100%\n    }\n  }\n  draw clouds[noise(x * 2, 6s, 30s)]\n  draw 0x5060A0 * flash * 30% add                             # the whole sky lights up a little\n  draw 0xF0F4FF * blob(pos, width, 5px) * flash add           # the strike\n}\n\nrun thunderstorm\n"
+        },
+        {
+            id: "tide",
+            number: "",
+            name: "Tide",
+            description: "Tide: the sea runs up the sand and back, leaving it wet",
+            category: "Water, sky and nature",
+            featured: 12,
+            code: "# @desc Tide: the sea runs up the sand and back, leaving it wet\n# @category Water, sky and nature\n# @featured 12\n\npalette sea = [0x0050A0, 0x00A0C0, 0x40D0D0]\n\n# @param period 3s..30s\nanim tide(period = 9s) {\n  field wet\n  let edge = sin(saw(period), len * 35%, len * 85%)      # the water line\n  every 100ms { wet = wet * 98% }                        # the sand dries slowly\n  wet = max(wet, bar(0, edge))\n  draw 0xC09848 * (noise(tile(3px), 60s) * 30% + 55%)    # sand, slightly uneven\n  draw 0x000000 * wet * 45%                              # wet sand is darker\n  draw sea[x] * bar(0, edge, 2px)\n  draw 0xFFFFFF * blob(edge, 1px, 2px) * 70% add         # foam on the edge\n}\n\nrun tide\n"
+        },
+        {
+            id: "deep_sea",
+            number: "",
+            name: "Deep sea",
+            description: "Deep sea: glows of living light appear in the dark water, spread and fade",
+            category: "Water, sky and nature",
+            featured: 0,
+            code: "# @desc Deep sea: glows of living light appear in the dark water, spread and fade\n# @category Water, sky and nature\n\n# other colors for the palette below, which the simulator offers in a list\n# @palette Cyan = [0x000000, 0x003060, 0x00B0C0, 0xA0FFF0]\n# @palette Green = [0x000000, 0x004020, 0x00C060, 0xC0FFB0]\n# @palette Violet = [0x000000, 0x200060, 0x8040E0, 0xE0C0FF]\npalette living_light = [0x000000, 0x003060, 0x00B0C0, 0xA0FFF0]\n\n# @param density 0.1%..3%\nanim deep_sea(density = 0.5%) {\n  field glow\n  every 40ms { glow = max(blur(glow, 40%) * 97%, spark(density)) }     # each spark spreads to its neighbors\n  draw 0x00020C\n  draw living_light[glow] add\n}\n\nrun deep_sea\n"
+        },
+        {
+            id: "drip",
+            number: "",
+            name: "Drip",
+            description: "Drip: a bead swells at the first LED, falls into a pool and throws two droplets back up (after WLED Drip)",
+            category: "Water, sky and nature",
+            featured: 0,
+            code: "# @desc Drip: a bead swells at the first LED, falls into a pool and throws two droplets back up (after WLED Drip)\n# @category Water, sky and nature\n\n# @param period 1.2s..8s\nanim drip(water = 0x149BDA, period = 3.6s) {\n  let phase = saw(period)\n  let surface = len - max(1px, len / 24)\n  let bead = min(surface, 0.8px + len / 50)\n  let splash = scale(phase, 67%, 100%, 0%, 100%)\n  draw 0x01040A\n  draw water * bar(surface, len, 1px) * 30%                   # the quiet pool at the far end\n\n  if phase < 67% {\n    let fill = scale(phase, 0%, 38%, 0%, 100%)\n    let fall = scale(phase, 38%, 67%, 0%, 100%)\n    let head = bead * fill + (surface - bead) * (fall * fall)\n    let tail = head - bead * fill - len / 15 * fall\n    draw water * bar(tail, head, 0.7px) * fill                # a hanging bead stretches as it falls\n    draw 0xDAFFFF * blob(head, 0.6px, 0.6px) * fill add\n  } else {\n    draw water * blob(surface, 1px, bead * 3) * (100% - splash) add\n    for i in 2 {\n      # Two different arcs. Each droplet slows to a stop, then falls back to the surface.\n      let age = min(100%, splash + splash * i)\n      let height = len / (3 + 3 * i) * (age * (100% - age) * 4)\n      draw blend(water, 0xFFFFFF, 55%) * blob(surface - height, 0.7px, 0.8px) * (100% - age) add\n    }\n  }\n}\n\nrun drip\n"
+        },
+        {
+            id: "fireflies",
+            number: "",
+            name: "Fireflies",
+            description: "Fireflies: a few small lights wander in the dark and glow in turn",
+            category: "Water, sky and nature",
+            featured: 0,
+            code: "# @desc Fireflies: a few small lights wander in the dark and glow in turn\n# @category Water, sky and nature\n\nanim fireflies(color = 0xC8FF30) {\n  draw 0x000A04                                       # the night, slightly green\n  # each one: a dot at a wandering place, with a glow that swells and dies, and long dark moments\n  draw color * blob(drift(9s, 0, len), 1px, 1px) * ease(sin(saw(2300ms))) * max(drift(6s, -60%, 100%), 0%)\n  draw color * blob(drift(7s, 0, len), 1px, 1px) * ease(sin(saw(3100ms))) * max(drift(5s, -60%, 100%), 0%)\n  draw color * blob(drift(11s, 0, len), 1px, 1px) * ease(sin(saw(2700ms))) * max(drift(7s, -60%, 100%), 0%)\n  draw color * blob(drift(8s, 0, len), 1px, 1px) * ease(sin(saw(3700ms))) * max(drift(4s, -60%, 100%), 0%)\n  draw color * blob(drift(13s, 0, len), 1px, 1px) * ease(sin(saw(1900ms))) * max(drift(8s, -60%, 100%), 0%)\n}\n\nrun fireflies\n"
+        },
+        {
+            id: "forest",
+            number: "",
+            name: "Forest",
+            description: "Forest: leaves moving in the breeze, with spots of sunlight coming through",
+            category: "Water, sky and nature",
+            featured: 0,
+            code: "# @desc Forest: leaves moving in the breeze, with spots of sunlight coming through\n# @category Water, sky and nature\n\npalette leaves = [0x042004, 0x0A5010, 0x208020, 0x60A020, 0x0A5010, 0x042004]\n\n# @param breeze 30%..400%\nanim forest(breeze = 100%) {\n  draw leaves[noise(tile(9px), 7s / breeze, 50s / breeze)]\n  draw 0xFFE890 * ((noise(tile(6px), 5s / breeze) - 72%) * 300%) add\n}\n\nrun forest\n"
+        },
+        {
+            id: "ocean",
+            number: "",
+            name: "Ocean",
+            description: "Ocean: slow blue noise with a layer of white foam",
+            category: "Water, sky and nature",
+            featured: 0,
+            code: "# @desc Ocean: slow blue noise with a layer of white foam\n# @category Water, sky and nature\n\npalette ocean = [0x000820, 0x003060, 0x0080A0, 0x40C0C0, 0x003060, 0x000820]\n\nanim waves {\n  draw ocean[noise(x * 3, 9s, 40s)]\n  draw 0xFFFFFF * noise(x * 6, 4s, -25s) * 20% add\n}\n\nrun waves\n"
+        },
+        {
+            id: "rain",
+            number: "",
+            name: "Rain",
+            description: "Rain: drops run along the strip, the near ones fast and bright, the far ones slow and dim",
+            category: "Water, sky and nature",
+            featured: 0,
+            code: "# @desc Rain: drops run along the strip, the near ones fast and bright, the far ones slow and dim\n# @category Water, sky and nature\n\n# @param density 2%..40%\nanim rain(color = 0x3060FF, density = 12%) {\n  field near, far, wet\n  every 40ms {\n    near = shift(near, 1)                              # every drop runs one LED further\n    if rand(100%) < density { near[0] = 100% }         # a new drop at the start\n    wet = max(wet * 65%, near)                         # each drop leaves a short trace\n  }\n  every 100ms {\n    far = shift(far, 1)\n    if rand(100%) < density { far[0] = 100% }\n  }\n  draw 0x000008\n  draw color * far * 35%\n  draw color * wet\n  draw 0xC0D8FF * near\n}\n\nrun rain\n"
+        },
+        {
+            id: "ripples",
+            number: "",
+            name: "Ripples",
+            description: "Ripples: drops fall on still water, each one sending a ring to both sides",
+            category: "Water, sky and nature",
+            featured: 0,
+            code: "# @desc Ripples: drops fall on still water, each one sending a ring to both sides\n# @category Water, sky and nature\n\npalette water = [0x00FFC0, 0x0080FF, 0x6060FF, 0x00FFC0]\n\n# @param count 1..6\nanim ripples(count = 3) {\n  var mid[count] = 0px, rad[count] = 0px, hue[count] = 0%, life[count] = 0%\n  every 20ms {\n    for i in count {\n      rad[i] += 0.25px                                   # the ring grows\n      life[i] = life[i] * 97%                            # and fades\n      if life[i] < 3% && rand(100%) < 4% {               # a new drop falls somewhere\n        mid[i] = rand(len)\n        rad[i] = 0\n        hue[i] = rand(100%)\n        life[i] = 100%\n      }\n    }\n  }\n  draw 0x000410\n  for i in count {\n    draw water[hue[i]] * (blob(mid[i] - rad[i], 1px, 1px) + blob(mid[i] + rad[i], 1px, 1px)) * life[i] add\n  }\n}\n\nrun ripples\n"
+        },
+        {
+            id: "snow",
+            number: "",
+            name: "Snow",
+            description: "Snow: flakes drift slowly along the strip, the near ones faster than the far ones",
+            category: "Water, sky and nature",
+            featured: 0,
+            code: "# @desc Snow: flakes drift slowly along the strip, the near ones faster than the far ones\n# @category Water, sky and nature\n\n# @param wind 30%..400%\nanim snow(wind = 100%) {\n  draw 0x040810\n  # only the tops of the bumps of a sliding noise show: these are the flakes\n  draw 0x506080 * ((noise(tile(3px), 40s, 7s / wind) - 68%) * 300%)\n  draw 0xFFFFFF * ((noise(tile(5px), 40s, 3s / wind) - 66%) * 400%)\n}\n\nrun snow\n"
+        },
+        {
+            id: "starry_night",
+            number: "",
+            name: "Starry night",
+            description: "Starry night: twinkling stars, and a shooting star from time to time",
+            category: "Water, sky and nature",
+            featured: 0,
+            code: "# @desc Starry night: twinkling stars, and a shooting star from time to time\n# @category Water, sky and nature\n\n# @param density 0.1%..4%\nanim starry_night(density = 0.5%) {\n  field stars, trail\n  var pos = 0px, left = 0px                             # the shooting star: where it is, how far it still goes\n  every 40ms { stars = max(stars * 96%, spark(density)) }\n  every 20ms {\n    trail = trail * 80%\n    if left > 0 {\n      pos += 1.2px\n      left -= 1.2px\n      trail = max(trail, blob(pos, 1px, 1px))\n    } else if rand(1000) < 8 {                          # about every 2.5 seconds\n      pos = rand(len * 60%)\n      left = rand(len * 20%, len * 50%)\n    }\n  }\n  draw 0x00000C\n  draw 0xFFFFFF * stars * 70%\n  draw 0xC0E0FF * trail\n}\n\nrun starry_night\n"
+        },
+        {
+            id: "summer_sky",
+            number: "",
+            name: "Summer sky",
+            description: "Summer sky: white clouds drift across the blue",
+            category: "Water, sky and nature",
+            featured: 0,
+            code: "# @desc Summer sky: white clouds drift across the blue\n# @category Water, sky and nature\n\n# @param wind 30%..400%\nanim summer_sky(wind = 100%) {\n  draw 0x1050D0\n  draw 0xFFFFFF * ((noise(tile(9px), 40s, 12s / wind) - 55%) * 300%)    # the tops of slow bumps\n}\n\nrun summer_sky\n"
+        },
+        {
+            id: "sunrise",
+            number: "",
+            name: "Sunrise",
+            description: "Sunrise: the whole strip goes from black to warm white in 20 seconds",
+            category: "Water, sky and nature",
+            featured: 0,
+            code: "# @desc Sunrise: the whole strip goes from black to warm white in 20 seconds\n# @category Water, sky and nature\n\npalette dawn = [0x000000, 0x400000, 0xFF4000, 0xFFB060, 0xFFF0E0]\n\n# @param duration 5s..30m\nanim sunrise(duration = 20s) {\n  draw dawn[scale(t, 0, duration, 0%, 100%)]\n}\n\nrun sunrise\n"
+        },
+        {
+            id: "sunset",
+            number: "",
+            name: "Sunset",
+            description: "Sunset: daylight turns orange, then red, night falls and the first stars come out",
+            category: "Water, sky and nature",
+            featured: 0,
+            code: "# @desc Sunset: daylight turns orange, then red, night falls and the first stars come out\n# @category Water, sky and nature\n\npalette dusk = [0xFFF0D0 @ 0%, 0xFFB050 @ 25%, 0xFF5010 @ 50%, 0x901040 @ 70%, 0x200840 @ 85%, 0x020210 @ 100%]\n\n# @param duration 10s..30m\nanim sunset(duration = 30s) {\n  field stars\n  every 60ms { stars = max(stars * 95%, spark(0.4%)) }\n  draw dusk[scale(t, 0, duration, 0%, 100%)]\n  draw 0xFFFFFF * stars * scale(t, duration * 70%, duration, 0%, 100%)      # stars only show in the last third\n}\n\nrun sunset\n"
+        },
+        {
+            id: "waterfall",
+            number: "",
+            name: "Waterfall",
+            description: "Waterfall: water rushing to the end of the strip, where it lands in a spray",
+            category: "Water, sky and nature",
+            featured: 0,
+            code: "# @desc Waterfall: water rushing to the end of the strip, where it lands in a spray\n# @category Water, sky and nature\n\npalette falls = [0x003080, 0x0070D0, 0x60C0FF, 0xFFFFFF, 0x0070D0, 0x003080]\n\n# @param speed 30%..400%\nanim waterfall(speed = 100%) {\n  field mist\n  every 40ms { mist = max(mist * 70%, spark(30%) * bar(len - 5px, len, 3px)) }\n  draw falls[noise(tile(9px), 2s, 900ms / speed)]\n  draw 0xFFFFFF * mist * 80% add\n}\n\nrun waterfall\n"
+        },
+        {
+            id: "juggle",
+            number: "",
+            name: "Juggle",
+            description: "Juggle: dots of different colors swing at different speeds and weave in and out of step (after FastLED)",
+            category: "Comets and chases",
+            featured: 5,
+            code: "# @desc Juggle: dots of different colors swing at different speeds and weave in and out of step (after FastLED)\n# @category Comets and chases\n# @featured 5\n\n# @param count 2..8\nanim juggle(count = 6) {\n  field hue, glow                        # the color and the brightness of each LED\n  var was[count] = 0px                   # where each dot was at the frame before\n  every 20ms { glow = glow * 88% }\n  for i in count {\n    # dot number i swings i + 7 times per minute\n    let pos = sin(saw(60s / (i + 7)), 0.5px, len - 0.5px)\n    # everything between its last place and this one: no gap in the trail on a long strip\n    let dot = bar(min(was[i], pos) - 0.5px, max(was[i], pos) + 0.5px, 1px)\n    let here = dot > glow                            # the brightest wins:\n    hue = hue * (100% - here) + here * (i * 13%)     # where the dot is brighter than the trails, its color replaces theirs\n    glow = max(glow, dot)\n    was[i] = pos\n  }\n  draw rainbow[hue] * glow\n}\n\nrun juggle\n"
+        },
+        {
+            id: "meteor_shower",
+            number: "",
+            name: "Meteor shower",
+            description: "Meteor shower: meteors of different speeds cross the strip, leaving a trail that crumbles",
+            category: "Comets and chases",
+            featured: 9,
+            code: "# @desc Meteor shower: meteors of different speeds cross the strip, leaving a trail that crumbles\n# @category Comets and chases\n# @featured 9\n\n# other colors for the palette below, which the simulator offers in a list\n# @palette Ice = [0x000000, 0x000830, 0x1050C0, 0x80C0FF, 0xFFFFFF]\n# @palette Fire = [0x000000, 0x300000, 0xC02000, 0xFFA000, 0xFFFFFF]\n# @palette Emerald = [0x000000, 0x002008, 0x00A040, 0x80FFB0, 0xFFFFFF]\n# @palette Violet = [0x000000, 0x180030, 0x8020C0, 0xE0A0FF, 0xFFFFFF]\npalette meteor_trail = [0x000000, 0x000830, 0x1050C0, 0x80C0FF, 0xFFFFFF]\n\n# @param count 1..6\nanim meteor_shower(count = 3) {\n  field trail\n  var pos[count] = 0px, vel[count] = 0px\n  every 20ms {\n    trail = trail - randx(10%)                          # uneven decay: the trail breaks up\n    for i in count {\n      if vel[i] > 0 {                                   # flying\n        pos[i] += vel[i]\n        trail = max(trail, blob(pos[i], 1px, 1px))\n        if pos[i] > len + 2px { vel[i] = 0 }\n      } else if rand(1000) < 6 {                        # the next one, at its own speed\n        pos[i] = -2px\n        vel[i] = rand(0.4px, 1.6px)\n      }\n    }\n  }\n  draw meteor_trail[trail]\n}\n\nrun meteor_shower\n"
+        },
+        {
+            id: "stacker",
+            number: "",
+            name: "Stacker",
+            description: "Stacker: blocks slide down the strip and pile up; a full pile slides out as a whole (after WLED Tetrix)",
+            category: "Comets and chases",
+            featured: 13,
+            code: "# @desc Stacker: blocks slide down the strip and pile up; a full pile slides out as a whole (after WLED Tetrix)\n# @category Comets and chases\n# @featured 13\n\n# @param size 1px..8px\nanim stacker(size = 3px) {\n  field hue, lit                         # the pile: the color and the presence of a block on each LED\n  var pos = len, top = 0px, color = rand(100%), clearing = 0\n  let jump = (len / 1px + 29) / 30       # 1 LED on a strip of 30: the pile is out in a good second, whatever the strip\n  let slide = (len / 1px / jump + 1) * 2 # the number of steps that it takes\n  every 20ms {\n    if clearing > 0 {                    # the pile is full: after half a second it slides out\n      clearing -= 1\n      if clearing < slide && clearing % 2 == 0 {     # by `jump` LEDs every other step, through the start of the strip\n        hue = shift(hue, -jump)\n        lit = shift(lit, -jump)\n      }\n      if clearing == 0 {                 # all gone: start again\n        top = 0\n        pos = len\n      }\n    } else {\n      pos -= len / 60                    # the whole strip in about a second\n      if pos <= top {                    # landed: the block becomes part of the pile\n        let block = bar(top, top + size)\n        lit = max(lit, block)\n        hue = hue * (100% - block) + block * color\n        top += size\n        pos = len\n        color = rand(100%)\n        if top + size > len { clearing = slide + 25 }\n      }\n    }\n  }\n  draw rainbow[hue] * lit\n  if clearing == 0 { draw rainbow[color] * bar(pos, pos + size) }\n}\n\nrun stacker\n"
+        },
+        {
+            id: "hyperspace",
+            number: "",
+            name: "Hyperspace",
+            description: "Hyperspace: distant stars appear at the center and stretch into streaks as they rush past either end",
+            category: "Comets and chases",
+            featured: 14,
+            code: "# @desc Hyperspace: distant stars appear at the center and stretch into streaks as they rush past either end\n# @category Comets and chases\n# @featured 14\n\n# @palette Starlight = [0x4078FF, 0x70F0FF, 0xAB80FF, 0xFFE0B0, 0x80A8FF]\n# @palette Solar wind = [0xFF4420, 0xFFB030, 0xFF8040, 0xFFE898, 0xFF5840]\npalette stars = [0x4078FF, 0x70F0FF, 0xAB80FF, 0xFFE0B0, 0x80A8FF]\n\n# @param period 800ms..5s\n# @param count 4..12\nanim hyperspace(period = 2.4s, count = 9) {\n  let center = len / 2\n  draw 0x030415\n  for i in count {\n    # Stagger the stars from the first frame. Different flight times let them overtake.\n    let flight = period + (i % 5) * period / 9\n    let age = scale((t % flight + flight * i / count) % flight, 0, flight, 0%, 100%)\n    let depth = age * age * age\n    let reach = (center + len / 8 + 2px) * depth\n    let streak = 0.5px + len / 10 * depth\n    let side = (i % 2) * 2 - 1\n    let head = center + side * reach\n    let tail = head - side * streak\n    draw pick(stars, i) * bar(min(head, tail), max(head, tail), 0.8px) * age add\n    draw 0xE8F4FF * blob(head, 0.6px, 0.8px) * depth add    # the leading tip catches white light\n  }\n}\n\nrun hyperspace\n"
+        },
+        {
+            id: "android",
+            number: "",
+            name: "Android",
+            description: "Android: a section that grows and shrinks while it runs around the strip (after WLED)",
+            category: "Comets and chases",
+            featured: 0,
+            code: "# @desc Android: a section that grows and shrinks while it runs around the strip (after WLED)\n# @category Comets and chases\n\n# @param period 500ms..10s\nanim android(color = 0x30E060, period = 2s) {\n  # the ramp x, shifted by a clock, turns around the strip; what is below a level is lit\n  draw color * ((x - saw(period)) < sin(saw(period * 3), 15%, 85%))\n}\n\nrun android\n"
+        },
+        {
+            id: "bouncing_balls",
+            number: "",
+            name: "Bouncing balls",
+            description: "Bouncing balls: a few particles with gravity",
+            category: "Comets and chases",
+            featured: 0,
+            code: "# @desc Bouncing balls: a few particles with gravity\n# @category Comets and chases\n\n# @param count 1..8\nanim balls(count = 3) {\n  var pos[count] = 0px\n  var vel[count] = 0px\n  every 20ms {\n    for i in count {\n      vel[i] -= 0.1px                         # gravity\n      pos[i] += vel[i]\n      if pos[i] <= 0 {                        # bounce with a new random speed\n        pos[i] = 0\n        vel[i] = rand(1.5px, 3.3px)           # 3.3px per step rises about 54 LEDs\n      }\n    }\n  }\n  for i in count { draw rainbow[i * 30%] * blob(pos[i], 2px, 1px) }\n}\n\nrun balls\n"
+        },
+        {
+            id: "collision",
+            number: "",
+            name: "Collision",
+            description: "Collision: two comets of random colors run at each other and meet somewhere. It ends in a flash, a shower of sparks, a bounce, a fusion or a crossing",
+            category: "Comets and chases",
+            featured: 0,
+            code: "# @desc Collision: two comets of random colors run at each other and meet somewhere. It ends in a flash, a shower of sparks, a bounce, a fusion or a crossing\n# @category Comets and chases\n\n# other colors for the palette below, which the simulator offers in a list\n# @palette Bright = [0xFF3000, 0xFFB000, 0x30FF40, 0x00C0FF, 0x4040FF, 0xC030FF, 0xFF2080]\n# @palette Fire and ice = [0xFF2000, 0x00A0FF, 0xFF8000, 0x2040FF, 0xFFD000, 0x00FFE0]\n# @palette Neon = [0xFF00A0, 0x00FFF0, 0xA0FF00, 0xFF6000, 0x9000FF]\n# @palette Warm = [0xFF0000, 0xFF5000, 0xFFA000, 0xFFE000, 0xFF2060]\npalette comets = [0xFF3000, 0xFFB000, 0x30FF40, 0x00C0FF, 0x4040FF, 0xC030FF, 0xFF2080]\n\n# @param period 1s..10s\nanim collision(period = 3s) {\n  field trail1, trail2\n  var color1 = 0xFF3000, color2 = 0x00C0FF      # the colors of the two comets\n  var meet = 0px, ending = 0, turn = -1          # where they meet, how it ends, the number of the round\n  var pos1 = 0px, pos2 = 0px                     # where they are,\n  var was1 = 0px, was2 = 0px                     # and where they were at the frame before\n  if t / period != turn {                        # a new round: other colors, another place, another ending\n    turn = t / period\n    let first = rand(comets.count)\n    color1 = pick(comets, first)\n    color2 = pick(comets, first + 1 + rand(comets.count - 1))      # never the color of the first one\n    meet = rand(len * 30%, len * 70%)\n    ending = (ending + 1 + rand(4)) % 5          # never the same ending twice in a row\n    pos1 = 0\n    pos2 = len\n    was1 = 0\n    was2 = len\n  }\n  let p = saw(period)\n  let go = scale(p, 0%, 55%, 0%, 100%)           # the run takes 55% of the time,\n  let after = scale(p, 55%, 100%, 0%, 100%)      # the ending takes the rest\n  let dim = 100% - after\n  every 20ms {\n    trail1 = trail1 * 85%\n    trail2 = trail2 * 85%\n  }\n  if p < 55% {                                   # the run, faster and faster\n    pos1 = meet * (go * go)\n    pos2 = len - (len - meet) * (go * go)\n  } else if ending == 2 {                        # bounce: each one goes back the way it came, and fades\n    pos1 = meet - meet * after * 60%\n    pos2 = meet + (len - meet) * after * 60%\n  } else if ending == 4 {                        # crossing: each one goes on to the other end, and fades\n    pos1 = meet + (len - meet) * after\n    pos2 = meet - meet * after\n  }\n  if p < 55% || ending == 2 || ending == 4 {     # in the other endings the comets are gone\n    # light all the way from the place of the frame before: no gap in the trail on a long strip\n    trail1 = max(trail1, bar(min(was1, pos1) - 0.5px, max(was1, pos1) + 0.5px, 1px) * dim)\n    trail2 = max(trail2, bar(min(was2, pos2) - 0.5px, max(was2, pos2) + 0.5px, 1px) * dim)\n  }\n  was1 = pos1\n  was2 = pos2\n  draw color1 * trail1 add\n  draw color2 * trail2 add\n  if p >= 55% {\n    draw 0xFFFFFF * blob(meet, 2px, 3px) * max(100% - after * 5, 0%) add      # the impact: a short white flash\n    if ending == 0 {                             # flash: a white light that opens and fades\n      draw 0xFFFFFF * blob(meet, len * after * 50%, 3px) * dim add\n    } else if ending == 1 {                      # sparks: a shower in the two colors, flickering LED by LED\n      let zone = blob(meet, len * after * 60%, 2px)\n      draw color1 * zone * randx(100%) * dim add\n      draw color2 * zone * randx(100%) * dim add\n    } else if ending == 3 {                      # fusion: one ball of the mixed color swells and shrinks\n      draw blend(color1, color2, 50%) * blob(meet, len * sin(after) * 25%, 4px) * sin(after) add\n    }\n  }\n}\n\nrun collision\n"
+        },
+        {
+            id: "comet",
+            number: "",
+            name: "Comet",
+            description: "Comet: a moving dot with a smooth fading trail",
+            category: "Comets and chases",
+            featured: 0,
+            code: "# @desc Comet: a moving dot with a smooth fading trail\n# @category Comets and chases\n\n# @param period 500ms..10s\nanim comet(color = 0xFFFFFF, period = 3s) {\n  field trail\n  every 20ms { trail = trail * 85% }\n  trail = max(trail, blob(saw(period, len), 1px, 1px))\n  draw color * trail\n}\n\nrun comet\n"
+        },
+        {
+            id: "dual_scanner",
+            number: "",
+            name: "Dual scanner",
+            description: "Dual scanner: two eyes of different colors that cross each other",
+            category: "Comets and chases",
+            featured: 0,
+            code: "# @desc Dual scanner: two eyes of different colors that cross each other\n# @category Comets and chases\n\n# @param period 500ms..10s\nanim dual_scanner(color1 = 0xFF0040, color2 = 0x00A0FF, period = 3s) {\n  let pos = tri(saw(period), 1px, len - 1px)\n  draw color1 * blob(pos, 2px, 3px) add\n  draw color2 * blob(len - pos, 2px, 3px) add\n}\n\nrun dual_scanner\n"
+        },
+        {
+            id: "kitt",
+            number: "",
+            name: "KITT",
+            description: "KITT: a red eye with a fading tail, going back and forth as on the car of Knight Rider",
+            category: "Comets and chases",
+            featured: 0,
+            code: "# @desc KITT: a red eye with a fading tail, going back and forth as on the car of Knight Rider\n# @category Comets and chases\n\n# @param period 500ms..10s\nanim kitt(color = 0xFF0000, period = 2s) {\n  field tail\n  var was = 0px                                    # where the eye was at the frame before\n  let pos = tri(saw(period), 1px, len - 1px)\n  every 20ms { tail = tail * 88% }\n  # light everything between the last place and this one: no gap in the tail on a long strip\n  tail = max(tail, bar(min(was, pos) - 1px, max(was, pos) + 1px, 1px))\n  was = pos\n  draw color * tail\n}\n\nrun kitt\n"
+        },
+        {
+            id: "scanner",
+            number: "",
+            name: "Larson scanner",
+            description: "Larson scanner: a soft red eye sweeping back and forth",
+            category: "Comets and chases",
+            featured: 0,
+            code: "# @desc Larson scanner: a soft red eye sweeping back and forth\n# @category Comets and chases\n\n# @param period 500ms..10s\nanim scanner(color = 0xFF0000, period = 3s) {\n  draw color * blob(tri(saw(period), len), 2px, 3px)\n}\n\nrun scanner\n"
+        },
+        {
+            id: "lighthouse",
+            number: "",
+            name: "Lighthouse",
+            description: "Lighthouse: a narrow beam that turns around the strip",
+            category: "Comets and chases",
+            featured: 0,
+            code: "# @desc Lighthouse: a narrow beam that turns around the strip\n# @category Comets and chases\n\n# @param period 2s..30s\nanim lighthouse(color = 0xFFF0C0, period = 6s) {\n  let beam = sin(x - saw(period))\n  draw color * 6%                                # the lamp is always faintly visible\n  draw color * (beam * beam * beam * beam)       # a sine multiplied by itself is a narrower bump\n}\n\nrun lighthouse\n"
+        },
+        {
+            id: "marquee",
+            number: "",
+            name: "Marquee",
+            description: "Marquee: the bulbs of a theater sign, stepping one LED at a time",
+            category: "Comets and chases",
+            featured: 0,
+            code: "# @desc Marquee: the bulbs of a theater sign, stepping one LED at a time\n# @category Comets and chases\n\n# @param step 60ms..1s\nanim marquee(color = 0xFFB040, step = 150ms) {\n  draw color * 12%\n  # 2 LEDs on out of 4; the pattern jumps by one LED (a quarter of a turn) at each step\n  draw color * ((tile(4px) - (t / step % 4) * 25%) < 50%)\n}\n\nrun marquee\n"
+        },
+        {
+            id: "meteor",
+            number: "",
+            name: "Meteor",
+            description: "Meteor: a bright head with a trail that decays unevenly",
+            category: "Comets and chases",
+            featured: 0,
+            code: "# @desc Meteor: a bright head with a trail that decays unevenly\n# @category Comets and chases\n\n# @param period 500ms..10s\nanim meteor(color = 0x80C0FF, period = 2s) {\n  field trail\n  every 30ms { trail = trail - randx(15%) }\n  trail = max(trail, blob(saw(period, len), 2px, 1px))\n  draw color * trail\n}\n\nrun meteor\n"
+        },
+        {
+            id: "newtons_cradle",
+            number: "",
+            name: "Newton's cradle",
+            description: "Newton's cradle: five polished balls pass a blow from one end of the row to the other",
+            category: "Comets and chases",
+            featured: 0,
+            code: "# @desc Newton's cradle: five polished balls pass a blow from one end of the row to the other\n# @category Comets and chases\n\n# Ball, reflection and impact flash.\n# @palette Steel = [0x629AC0, 0xDBF6FF, 0xFFFFFF]\n# @palette Bronze = [0xAD602D, 0xFFD59A, 0xFFF2CE]\n# @palette Ember = [0xB41C10, 0xFF840E, 0xFFAD32]\n# @palette Jade = [0x208566, 0x96F2CB, 0xE4FFF3]\n# @palette Amethyst = [0x8046A6, 0xE5A3FF, 0xFFF0FF]\npalette finish = [0x629AC0, 0xDBF6FF, 0xFFFFFF]\n\n# @param period 1.4s..6s\nanim newtons_cradle(period = 3s) {\n  var pos = 0px\n  let half = period / 2\n  let beat = t % half\n  let impact = min(180ms, half / 7)\n  let swing = scale(beat, 0, half - impact, 0%, 50%)\n  let side = t / half % 2\n  let pitch = len / 10\n  let reach = len / 4\n  let lift = sin(25% + swing, -reach, reach)       # fastest at contact, stationary at full swing\n  let ball = pick(finish, 0)\n  let shine = pick(finish, 1)\n  draw 0x020409\n  for i in 5 {\n    pos = len / 2 + (i - 2) * pitch\n    if i == side * 4 { pos += (side * 2 - 1) * lift }         # only the outside ball moves\n    draw ball * blob(pos, pitch * 30%, pitch * 34%)\n    draw shine * blob(pos - pitch / 8, pitch / 10, pitch / 5) * 45% add\n  }\n  if beat >= half - impact {\n    let across = scale(beat, half - impact, half, -2 * pitch, 2 * pitch)\n    let contact = len / 2 + (1 - 2 * side) * across\n    draw pick(finish, 2) * blob(contact, pitch / 3, pitch / 3) add   # the blow travels through the resting balls\n  }\n}\n\nrun newtons_cradle\n"
+        },
+        {
+            id: "night_train",
+            number: "",
+            name: "Night train",
+            description: "Night train: white headlights and amber windows glide into a station, the doors light up, then the red tail lamp slips away",
+            category: "Comets and chases",
+            featured: 0,
+            code: "# @desc Night train: white headlights and amber windows glide into a station, the doors light up, then the red tail lamp slips away\n# @category Comets and chases\n\n# @param period 7s..28s\nanim night_train(period = 13s, windows = 0xFFB048) {\n  let cars = max(3, min(7, len / 16px))\n  let car = len * 72% / cars\n  let clock = t % period\n  let arrival = period * 38%\n  let departure = period * 61%\n  let platform = len * 91%\n  # The remaining braking distance falls as time squared. The departure is its mirror.\n  let brake = scale(clock, 0, arrival, platform + 2px, 0px)\n  let exit_run = scale(clock, departure, period, 0px, len - platform + (cars + 1) * car + 2px)\n  let nose = platform - scale(clock, 0, arrival, brake, 0px) + scale(clock, departure, period, 0px, exit_run)\n  let first = nose - car * 45%\n  let tail = first - cars * car\n  let doors = scale(clock, arrival, arrival + period / 22, 0%, 100%) - scale(clock, departure - period / 22, departure, 0%, 100%)\n  draw 0x01030A\n  draw 0x0A1628 * bar(len * 28%, platform, 1px)              # moonlit platform\n  draw 0x102034 * bar(tail, nose, 0.4px)                     # blue coachwork\n  for i in cars {\n    let front = first - i * car\n    draw windows * bar(front - car * 32%, front - car * 12%)\n    draw windows * bar(front - car * 67%, front - car * 46%) * 75%\n    draw 0xCAFFF0 * blob(front - car * 85%, car / 8, 0.4px) * doors\n  }\n  draw 0xFF2414 * blob(tail, max(0.8px, car / 9), 0.5px)    # the last coach\n  draw 0xFFF3DC * blob(nose, max(0.7px, car / 9), 0.6px)\n  draw 0xD6E9FF * blob(nose - car / 4, max(0.7px, car / 9), 0.4px)\n}\n\nrun night_train\n"
+        },
+        {
+            id: "radar",
+            number: "",
+            name: "Radar",
+            description: "Radar: a sweep with an afterglow, and blips that light up when it passes over them",
+            category: "Comets and chases",
+            featured: 0,
+            code: "# @desc Radar: a sweep with an afterglow, and blips that light up when it passes over them\n# @category Comets and chases\n\n# @param period 1s..15s\nanim radar(color = 0x20FF40, period = 4s) {\n  field glow, blips, targets\n  var turn = -1\n  if t / period != turn {                      # at each turn, other targets\n    turn = t / period\n    targets = spark(10%)\n  }\n  every 20ms {\n    glow = glow * 90%\n    blips = blips * 97%\n  }\n  let beam = blob(saw(period, len), 1px, 1px)\n  glow = max(glow, beam)\n  blips = max(blips, beam * targets)\n  draw color * glow * 50%\n  draw 0xC0FFC0 * blips\n}\n\nrun radar\n"
+        },
+        {
+            id: "rainbow_chase",
+            number: "",
+            name: "Rainbow chase",
+            description: "Rainbow chase: a theater chase in the colors of a scrolling rainbow",
+            category: "Comets and chases",
+            featured: 0,
+            code: "# @desc Rainbow chase: a theater chase in the colors of a scrolling rainbow\n# @category Comets and chases\n\n# @param period 100ms..3s\n# @param colors 2s..1m\nanim rainbow_chase(period = 600ms, colors = 8s) {\n  draw rainbow[x - saw(colors)] * sq(tile(6px) - saw(period))\n}\n\nrun rainbow_chase\n"
+        },
+        {
+            id: "running_lights",
+            number: "",
+            name: "Running lights",
+            description: "Running lights: smooth waves of light running to the end of the strip",
+            category: "Comets and chases",
+            featured: 0,
+            code: "# @desc Running lights: smooth waves of light running to the end of the strip\n# @category Comets and chases\n\n# @param size 3px..40px\n# @param period 200ms..5s\nanim running_lights(color = 0x40A0FF, size = 8px, period = 1200ms) {\n  draw color * sin(tile(size) - saw(period))\n}\n\nrun running_lights\n"
+        },
+        {
+            id: "sinelon",
+            number: "",
+            name: "Sinelon",
+            description: "Sinelon: a dot swings from end to end and its trail slowly changes color (after FastLED)",
+            category: "Comets and chases",
+            featured: 0,
+            code: "# @desc Sinelon: a dot swings from end to end and its trail slowly changes color (after FastLED)\n# @category Comets and chases\n\n# @param period 1s..15s\n# @param colors 5s..2m\nanim sinelon(period = 4s, colors = 20s) {\n  field trail\n  var was = 0px                                    # where the dot was at the frame before\n  let pos = sin(saw(period), 0.5px, len - 0.5px)\n  every 20ms { trail = trail * 92% }\n  # light everything between the last place and this one: no gap in the trail on a long strip\n  trail = max(trail, bar(min(was, pos) - 0.5px, max(was, pos) + 0.5px, 1px))\n  was = pos\n  draw hsv(saw(colors), 100%, 100%) * trail\n}\n\nrun sinelon\n"
+        },
+        {
+            id: "snake",
+            number: "",
+            name: "Snake",
+            description: "Snake: it goes for the red food, eats it and grows, until it is too long for the strip",
+            category: "Comets and chases",
+            featured: 0,
+            code: "# @desc Snake: it goes for the red food, eats it and grows, until it is too long for the strip\n# @category Comets and chases\n\n# @param step 20ms..300ms\nanim snake(color = 0x40FF20, step = 60ms) {\n  field body\n  var head = 0, food = rand(len / 1px), size = 3\n  every step {\n    if head < food {\n      head += 1\n    } else if head > food {\n      head -= 1\n    } else {                                   # eaten: grow, and new food somewhere\n      size += 2\n      food = rand(len / 1px)\n      if size * 2 > len / 1px { size = 3 }     # too long: start again\n    }\n    body = body - (256 / size + 1)             # what the head left `size` steps ago disappears\n    body[head] = 100%\n  }\n  draw color * (body * 70% + (body > 0%) * 30%)      # brighter toward the head\n  draw 0xFF0000 * blob(food * 1px + 0.5px, 1px, 0)\n}\n\nrun snake\n"
+        },
+        {
+            id: "pride",
+            number: "",
+            name: "Pride",
+            description: "Pride: a rainbow that drifts while waves of brightness run through it (after FastLED Pride2015)",
+            category: "Colors and gradients",
+            featured: 11,
+            code: "# @desc Pride: a rainbow that drifts while waves of brightness run through it (after FastLED Pride2015)\n# @category Colors and gradients\n# @featured 11\n\n# @param speed 30%..400%\nanim pride(speed = 100%) {\n  # two waves of different lengths going opposite ways: where they meet the strip is brightest\n  let waves = sin(tile(23px) - saw(3s / speed)) * 50% + sin(tile(13px) + saw(4700ms / speed)) * 50%\n  draw rainbow[x * 2 - saw(40s / speed)] * (waves * 70% + 30%)\n}\n\nrun pride\n"
+        },
+        {
+            id: "chromatic_sort",
+            number: "",
+            name: "Chromatic sort",
+            description: "Chromatic sort: neighboring beads trade places one pair at a time until their colors form a gradient",
+            category: "Colors and gradients",
+            featured: 0,
+            code: "# @desc Chromatic sort: neighboring beads trade places one pair at a time until their colors form a gradient\n# @category Colors and gradients\n\n# @palette Spectrum = [0xFF2632, 0xFFAC18, 0xB6E82C, 0x12CDA0, 0x148FE4, 0x6640E0, 0xDC38C0]\n# @palette Sea glass = [0x143878, 0x007EB0, 0x0EBF98, 0xA4E79E, 0xFFF1BB]\npalette glass = [0xFF2632, 0xFFAC18, 0xB6E82C, 0x12CDA0, 0x148FE4, 0x6640E0, 0xDC38C0]\nlet beads = 9\n\n# @param step 120ms..800ms\nanim chromatic_sort(step = 360ms) {\n  var order[beads] = 0\n  var started = 0, pair = -1, began = 0ms, deadline = 0ms, pos = 0px\n  if t >= deadline {\n    if started == 0 {\n      for i in beads { order[i] = i }\n      for i in beads - 1 {                                   # shuffle every bead away from its starting slot\n        let j = rand(i + 1, beads)\n        let hold = order[j]\n        order[j] = order[i]\n        order[i] = hold\n      }\n      started = 1\n    } else if pair >= 0 {                                    # the moving pair has landed\n      let hold = order[pair]\n      order[pair] = order[pair + 1]\n      order[pair + 1] = hold\n    } else {                                                 # after the sorted pause, mix up just four beads\n      let first = rand(beads - 3)\n      for i in 2 {\n        let hold = order[first + i]\n        order[first + i] = order[first + 3 - i]\n        order[first + 3 - i] = hold\n      }\n    }\n    let first_pair = pair + 1\n    pair = -1\n    for i in beads - 1 {\n      let j = (first_pair + i) % (beads - 1)\n      if pair < 0 && order[j] > order[j + 1] { pair = j }     # only swap a pair that's out of order\n    }\n    began = t\n    deadline = t + step\n    if pair < 0 { deadline = t + 1.5s }                      # hold the finished gradient\n  }\n  let pitch = len / beads\n  let phase = scale(t, began, deadline, 0%, 100%)\n  let slide = pitch * ease(phase)\n  for i in beads {\n    pos = i * pitch + pitch / 2\n    if pair >= 0 {\n      if i == pair { pos += slide }\n      if i == pair + 1 { pos -= slide }\n    }\n    draw glass[scale(order[i], 0, beads - 1, 0%, 100%)] * blob(pos, pitch * 58%, pitch / 5) add\n  }\n  if pair >= 0 {\n    draw 0xFFEDD0 * blob((pair + 1) * pitch, pitch / 6, pitch / 5) * sin(phase) * 55% add\n  }\n}\n\nrun chromatic_sort\n"
+        },
+        {
+            id: "duo",
+            number: "",
+            name: "Duo",
+            description: "Duo: two colors of your choice, flowing into each other",
+            category: "Colors and gradients",
+            featured: 0,
+            code: "# @desc Duo: two colors of your choice, flowing into each other\n# @category Colors and gradients\n\n# @param period 2s..1m\nanim duo(color1 = 0xFF2080, color2 = 0x2060FF, period = 8s) {\n  draw color1\n  draw color2 * noise(x * 3, period, period * 4)\n}\n\nrun duo\n"
+        },
+        {
+            id: "gradient",
+            number: "",
+            name: "Gradient",
+            description: "Gradient: one color at the start of the strip, another at the end",
+            category: "Colors and gradients",
+            featured: 0,
+            code: "# @desc Gradient: one color at the start of the strip, another at the end\n# @category Colors and gradients\n\nanim gradient(color1 = 0xFF6000, color2 = 0x8000FF) {\n  draw color1\n  draw color2 * x\n}\n\nrun gradient\n"
+        },
+        {
+            id: "moire_silk",
+            number: "",
+            name: "Moir\u00e9 silk",
+            description: "Moir\u00e9 silk: two combs of colored light slide past each other and a bright fold travels through the weave",
+            category: "Colors and gradients",
+            featured: 0,
+            code: "# @desc Moir\u00e9 silk: two combs of colored light slide past each other and a bright fold travels through the weave\n# @category Colors and gradients\n\n# @palette Peacock = [0x12C8D0, 0x9E38E0, 0xB6FFF0]\n# @palette Copper = [0xFF9028, 0xB52038, 0xFFF2C0]\n# @palette Glacier = [0x2B64E0, 0x29C0A0, 0xDEFBFF]\npalette silk = [0x12C8D0, 0x9E38E0, 0xB6FFF0]\n\n# @param period 2s..20s\n# @param threads 3..9\nanim moire_silk(period = 8s, threads = 5) {\n  # Like WLED Phased, both combs are sine waves. The extra thread makes their alignment travel.\n  let warp = sin(x * threads - saw(period))\n  let weft = sin(x * (threads + 1) + saw(period * 3))\n  let cross = warp * weft\n  draw pick(silk, 0) * warp * warp * 55%\n  draw pick(silk, 1) * weft * weft * 55% add\n  draw pick(silk, 2) * cross * cross add                      # a glint where the threads line up\n}\n\nrun moire_silk\n"
+        },
+        {
+            id: "opal",
+            number: "",
+            name: "Opal",
+            description: "Opal: pale colors that shift like the inside of a shell",
+            category: "Colors and gradients",
+            featured: 0,
+            code: "# @desc Opal: pale colors that shift like the inside of a shell\n# @category Colors and gradients\n\n# @param speed 30%..400%\nanim opal(speed = 100%) {\n  draw rainbow[noise(x * 2, 16s / speed, 70s / speed)]\n  draw 0xFFFFFF * 50%                                              # washed with white\n  draw 0xFFFFFF * (noise(tile(5px), 3s / speed) - 65%) add         # a shimmer\n}\n\nrun opal\n"
+        },
+        {
+            id: "pastel",
+            number: "",
+            name: "Pastel",
+            description: "Pastel: soft candy colors that melt slowly into each other",
+            category: "Colors and gradients",
+            featured: 0,
+            code: "# @desc Pastel: soft candy colors that melt slowly into each other\n# @category Colors and gradients\n\n# other colors for the palette below, which the simulator offers in a list\n# @palette Candy = [0xFFB0C8, 0xFFD8A0, 0xFFF4B0, 0xB0F0C8, 0xA8D8FF, 0xD0B0FF, 0xFFB0C8]\n# @palette Sorbet = [0xFFC0A0, 0xFFE0A0, 0xFFF0C0, 0xFFB0B0, 0xFFC8D8, 0xFFC0A0]\n# @palette Sea glass = [0xA0F0E0, 0xA8D8FF, 0xC0C8FF, 0xB0F0C8, 0xA0F0E0]\npalette candy = [0xFFB0C8, 0xFFD8A0, 0xFFF4B0, 0xB0F0C8, 0xA8D8FF, 0xD0B0FF, 0xFFB0C8]\n\n# @param speed 30%..400%\nanim pastel(speed = 100%) {\n  draw candy[noise(x * 2, 14s / speed, 45s / speed)]\n}\n\nrun pastel\n"
+        },
+        {
+            id: "plasma",
+            number: "",
+            name: "Plasma",
+            description: "Plasma: two sine waves of different lengths moving in opposite directions",
+            category: "Colors and gradients",
+            featured: 0,
+            code: "# @desc Plasma: two sine waves of different lengths moving in opposite directions\n# @category Colors and gradients\n\nanim plasma {\n  draw rainbow[sin(x * 3 + saw(4s)) * 50% + sin(x * 5 - saw(7s)) * 50%]\n}\n\nrun plasma\n"
+        },
+        {
+            id: "synthwave",
+            number: "",
+            name: "Synthwave",
+            description: "Synthwave: pink, violet and cyan neon, with lines of light running through",
+            category: "Colors and gradients",
+            featured: 0,
+            code: "# @desc Synthwave: pink, violet and cyan neon, with lines of light running through\n# @category Colors and gradients\n\npalette neon = [0xFF00A0, 0x8000FF, 0x00C0FF, 0x8000FF, 0xFF00A0]\n\n# @param speed 30%..400%\nanim synthwave(speed = 100%) {\n  draw neon[x - saw(12s / speed)] * (sin(tile(6px) - saw(900ms / speed)) * 60% + 40%)\n}\n\nrun synthwave\n"
+        },
+        {
+            id: "twinkle_fox",
+            number: "",
+            name: "Twinkle fox",
+            description: "Twinkle fox: colored lights that swell and fade, each at its own moment, in jewel colors or warmer ones (after FastLED TwinkleFox)",
+            category: "Sparkles",
+            featured: 8,
+            code: "# @desc Twinkle fox: colored lights that swell and fade, each at its own moment, in jewel colors or warmer ones (after FastLED TwinkleFox)\n# @category Sparkles\n# @featured 8\n\n# other colors for the palette below, which the simulator offers in a list\n# @palette Jewels = [0x3050FF, 0x00C0FF, 0xFFFFFF, 0xA040FF, 0xFF4080, 0x3050FF]\n# @palette Candlelight = [0xFF6000, 0xFFA030, 0xFFD890, 0xFF8010, 0xE04000, 0xFF6000]\n# @palette Embers = [0xFF2000, 0xFF6000, 0xFFB000, 0xC01000, 0xFF2000]\n# @palette Sunset = [0xFF3060, 0xFF8030, 0xFFD060, 0xC040C0, 0xFF3060]\n# @palette Snow = [0xFFFFFF, 0xC0E0FF, 0x80B0FF, 0xE0F0FF, 0xFFFFFF]\n# @palette Forest = [0x20C040, 0xA0E020, 0x008060, 0xE0FFA0, 0x20C040]\n# @palette Holly = [0xFF0000, 0x00A020, 0xFFFFFF, 0x00A020, 0xFF0000]\n# @palette Party = [0xFF0000, 0xFFC000, 0x00FF40, 0x00C0FF, 0x8000FF, 0xFF00A0, 0xFF0000]\npalette lights = [0x3050FF, 0x00C0FF, 0xFFFFFF, 0xA040FF, 0xFF4080, 0x3050FF]\n\n# @param density 0.5%..20%\n# @param speed 0.5%..10%\nanim twinkle_fox(density = 5%, speed = 2.5%) {\n  field hue, phase                            # the color of each LED, and how far it is in its twinkle\n  every 40ms {\n    let fresh = spark(density) * (phase <= 0%)            # dark LEDs that start a twinkle at this step\n    hue = hue * (100% - fresh) + randx(100%) * fresh      # they get a random color of the palette\n    phase = phase + (phase > 0%) * speed + fresh * 2%     # the running ones go on\n    phase = phase * (phase < 99%)                         # at the end of the turn: dark again\n  }\n  draw lights[hue] * sin(phase)               # brightness: up during half of the turn, then down\n}\n\nrun twinkle_fox\n"
+        },
+        {
+            id: "confetti",
+            number: "",
+            name: "Confetti",
+            description: "Confetti: specks of random colors that light up and fade (after FastLED)",
+            category: "Sparkles",
+            featured: 0,
+            code: "# @desc Confetti: specks of random colors that light up and fade (after FastLED)\n# @category Sparkles\n\n# @param density 0.5%..20%\nanim confetti(density = 4%) {\n  field hue, glow                                       # a color and a brightness for each LED\n  every 40ms {\n    let fresh = spark(density)                          # the LEDs that light up at this step\n    hue = hue * (100% - fresh) + randx(100%) * fresh    # they get a new random color, the others keep theirs\n    glow = max(glow * 92%, fresh)                       # they are at full brightness, the others fade\n  }\n  draw rainbow[hue] * glow\n}\n\nrun confetti\n"
+        },
+        {
+            id: "dissolve",
+            number: "",
+            name: "Dissolve",
+            description: "Dissolve: a color takes the strip one random LED at a time, then leaves it the same way",
+            category: "Sparkles",
+            featured: 0,
+            code: "# @desc Dissolve: a color takes the strip one random LED at a time, then leaves it the same way\n# @category Sparkles\n\n# @param period 1s..20s\n# @param rate 1%..30%\nanim dissolve(period = 4s, rate = 4%) {\n  field lit\n  var tint = 0xFF0000, stage = -1\n  if t / period != stage {\n    stage = t / period\n    if stage % 2 == 0 { tint = hsv(rand(100%), 100%, 100%) }      # a new color before each filling\n  }\n  every 40ms {\n    if stage % 2 == 0 {\n      lit = max(lit, spark(rate))                # fill\n    } else {\n      lit = lit * (100% - spark(rate))           # empty\n    }\n  }\n  draw tint * lit\n}\n\nrun dissolve\n"
+        },
+        {
+            id: "fairy_lights",
+            number: "",
+            name: "Fairy lights",
+            description: "Fairy lights: a string of warm bulbs, each one glowing at its own pace",
+            category: "Sparkles",
+            featured: 0,
+            code: "# @desc Fairy lights: a string of warm bulbs, each one glowing at its own pace\n# @category Sparkles\n\n# @param spacing 2px..10px\n# @param period 300ms..10s\nanim fairy_lights(color = 0xFFB450, spacing = 3px, period = 2s) {\n  let bulb = tile(spacing) < scale(1px, 0, spacing, 0%, 100%)       # the first LED of every `spacing`\n  draw color * bulb * (noise(tile(spacing), period) * 80% + 20%)    # one random level per bulb\n}\n\nrun fairy_lights\n"
+        },
+        {
+            id: "fractal_bloom",
+            number: "",
+            name: "Fractal bloom",
+            description: "Fractal bloom: a single spark splits into mirrored branches, drawing Sierpinski triangles in the timeline",
+            category: "Sparkles",
+            featured: 0,
+            code: "# @desc Fractal bloom: a single spark splits into mirrored branches, drawing Sierpinski triangles in the timeline\n# @category Sparkles\n\n# @palette Phosphor = [0x010309, 0x321168, 0x007F88, 0xA6FFCD]\n# @palette Kiln = [0x050102, 0x690A21, 0xDF4810, 0xFFE7A0]\npalette phosphor = [0x010309, 0x321168, 0x007F88, 0xA6FFCD]\n\n# @param step 60ms..500ms\nanim fractal_bloom(step = 180ms) {\n  field cells, glow\n  var generation = 0\n  let width = max(1, len / 48px)                              # wider cells on long strips\n  every step {\n    if generation == 0 {\n      let start = (len / 1px - width) / 2 * 1px\n      cells = bar(start, start + width * 1px)                 # one cell at the center\n    } else {\n      let left = shift(cells, width)\n      let right = shift(cells, -width)\n      cells = max(left, right) - min(left, right)             # Rule 90: exactly one neighbor was lit\n    }\n    generation = (generation + 1) % (1 + len / (2px * width))\n  }\n  every 20ms { glow = max(cells, glow * 87%) }                # old branches cool through the palette\n  draw phosphor[max(cells, glow)]\n}\n\nrun fractal_bloom\n"
+        },
+        {
+            id: "glitter",
+            number: "",
+            name: "Glitter",
+            description: "Glitter: a scrolling rainbow with white glitter on top (after FastLED)",
+            category: "Sparkles",
+            featured: 0,
+            code: "# @desc Glitter: a scrolling rainbow with white glitter on top (after FastLED)\n# @category Sparkles\n\n# @param density 0.5%..15%\n# @param period 2s..1m\nanim glitter(density = 3%, period = 12s) {\n  field flash\n  every 40ms { flash = spark(density) }       # other LEDs glitter 25 times per second\n  draw rainbow[x - saw(period)] * 70%\n  draw 0xFFFFFF * flash add\n}\n\nrun glitter\n"
+        },
+        {
+            id: "gold_shimmer",
+            number: "",
+            name: "Gold shimmer",
+            description: "Gold shimmer: gold that catches the light",
+            category: "Sparkles",
+            featured: 0,
+            code: "# @desc Gold shimmer: gold that catches the light\n# @category Sparkles\n\npalette gold = [0x402000, 0xA06000, 0xFFB000, 0xFFE080, 0xFFFFE0]\n\n# @param speed 30%..400%\nanim gold_shimmer(speed = 100%) {\n  # a fast fine shimmer, times slow wide zones that slide along the strip\n  draw gold[noise(tile(4px), 700ms / speed) * (noise(tile(11px), 3s / speed, 9s / speed) * 60% + 40%)]\n}\n\nrun gold_shimmer\n"
+        },
+        {
+            id: "matrix",
+            number: "",
+            name: "Matrix",
+            description: "Matrix: green digital rain running down the strip",
+            category: "Sparkles",
+            featured: 0,
+            code: "# @desc Matrix: green digital rain running down the strip\n# @category Sparkles\n\n# @param density 2%..50%\n# @param step 20ms..300ms\nanim matrix(color = 0x00FF40, density = 12%, step = 60ms) {\n  field drops, trace\n  every step {\n    drops = shift(drops, 1)                      # every drop goes one LED further\n    if rand(100%) < density { drops[0] = 100% }\n    trace = max(trace * 80%, drops)              # and leaves a fading trace\n  }\n  draw color * trace\n  draw 0xD0FFD0 * drops                          # the head of a drop is almost white\n}\n\nrun matrix\n"
+        },
+        {
+            id: "sparkle",
+            number: "",
+            name: "Sparkle",
+            description: "Sparkle: single LEDs flash over a quiet color",
+            category: "Sparkles",
+            featured: 0,
+            code: "# @desc Sparkle: single LEDs flash over a quiet color\n# @category Sparkles\n\n# @param rate 5%..100%\nanim sparkle(color = 0x200060, flash = 0xFFFFFF, rate = 50%) {\n  field hit\n  every 60ms {\n    hit = hit * 35%\n    if rand(100%) < rate { hit[rand(len / 1px)] = 100% }\n  }\n  draw color\n  draw flash * hit\n}\n\nrun sparkle\n"
+        },
+        {
+            id: "twinkle",
+            number: "",
+            name: "Twinkle",
+            description: "Twinkle: random stars that light up and fade on a dark blue sky",
+            category: "Sparkles",
+            featured: 0,
+            code: "# @desc Twinkle: random stars that light up and fade on a dark blue sky\n# @category Sparkles\n\n# @param density 0.5%..15%\nanim twinkle(color = 0xFFFFFF, density = 2%) {\n  field stars\n  every 50ms { stars = max(stars * 90%, spark(density)) }\n  draw 0x000020\n  draw color * stars\n}\n\nrun twinkle\n"
+        },
+        {
+            id: "fireworks",
+            number: "",
+            name: "Fireworks",
+            description: "Fireworks: rockets climb, burst into a shower of colored sparks and fade",
+            category: "Party and seasons",
+            featured: 6,
+            code: "# @desc Fireworks: rockets climb, burst into a shower of colored sparks and fade\n# @category Party and seasons\n# @featured 6\n\n# @param count 1..4\nanim fireworks(count = 2) {\n  field smoke                                    # the trail of the rockets\n  var stage[count] = 0                           # 0 waiting, 1 climbing, 2 burst\n  var pos[count] = 0px, vel[count] = 0px, rad[count] = 0px, heat[count] = 0%, hue[count] = 0%\n  every 20ms {\n    smoke = smoke * 80%\n    for i in count {\n      if stage[i] == 1 {                         # climbing, slower and slower\n        pos[i] += vel[i]\n        vel[i] -= len / 1000\n        smoke = max(smoke, blob(pos[i], 1px, 0.5px))\n        if vel[i] <= 0 {                         # at the top: burst\n          stage[i] = 2\n          rad[i] = 0\n          heat[i] = 100%\n          vel[i] = rand(len * 1.5%, len * 3%)\n        }\n      } else if stage[i] == 2 {                  # the sparks spread, slow down and cool\n        rad[i] += vel[i]\n        vel[i] = vel[i] * 93%\n        heat[i] = heat[i] * 97%\n        if heat[i] < 4% { stage[i] = 0 }\n      } else if rand(100%) < 3% {                # launch the next rocket\n        stage[i] = 1\n        pos[i] = 0\n        hue[i] = rand(100%)\n        vel[i] = rand(len * 3%, len * 4.4%)      # enough to reach from half of the strip to its end\n      }\n    }\n  }\n  draw 0xFFC080 * smoke * 60%\n  for i in count {\n    if stage[i] == 2 {\n      # the shower: a zone that grows around the burst, flickering LED by LED\n      draw rainbow[hue[i]] * blob(pos[i], rad[i] * 2, 2px) * randx(50%, 100%) * heat[i] add\n      draw 0xFFFFFF * blob(pos[i], 1px, 2px) * max(heat[i] - 60%, 0%) add      # the flash of the burst\n    }\n  }\n}\n\nrun fireworks\n"
+        },
+        {
+            id: "bpm",
+            number: "",
+            name: "BPM",
+            description: "BPM: stripes of party colors that swing to a beat (after FastLED)",
+            category: "Party and seasons",
+            featured: 0,
+            code: "# @desc BPM: stripes of party colors that swing to a beat (after FastLED)\n# @category Party and seasons\n\n# other colors for the palette below, which the simulator offers in a list\n# @palette Party = [0x5500AB, 0x84007C, 0xB5004B, 0xE5001B, 0xE81700, 0xB84700, 0xAB7700, 0xABAB00, 0xAB5500, 0xDD2200, 0xF2000E, 0xC2003E, 0x8F0071, 0x5F00A1, 0x2F00D0, 0x0007F9, 0x5500AB]\n# @palette Ocean = [0x191970, 0x00008B, 0x191970, 0x000080, 0x00008B, 0x0000CD, 0x2E8B57, 0x008080, 0x5F9EA0, 0x0000FF, 0x008B8B, 0x6495ED, 0x7FFFD4, 0x2E8B57, 0x00FFFF, 0x87CEFA, 0x191970]\n# @palette Lava = [0x000000, 0x800000, 0x000000, 0x800000, 0x8B0000, 0x800000, 0x8B0000, 0x8B0000, 0x8B0000, 0xFF0000, 0xFFA500, 0xFFFFFF, 0xFFA500, 0xFF0000, 0x8B0000, 0x000000]\n# @palette Forest = [0x006400, 0x006400, 0x556B2F, 0x006400, 0x008000, 0x228B22, 0x6B8E23, 0x008000, 0x2E8B57, 0x66CDAA, 0x32CD32, 0x9ACD32, 0x90EE90, 0x7CFC00, 0x66CDAA, 0x228B22, 0x006400]\npalette party = [0x5500AB, 0x84007C, 0xB5004B, 0xE5001B, 0xE81700, 0xB84700, 0xAB7700, 0xABAB00, 0xAB5500, 0xDD2200, 0xF2000E, 0xC2003E, 0x8F0071, 0x5F00A1, 0x2F00D0, 0x0007F9, 0x5500AB]\n\n# @param beat 300ms..3s\nanim bpm(beat = 970ms) {\n  # waves of brightness, 25 LEDs long, pushed back and forth by the beat\n  draw party[tile(64px) + saw(20s)] * (sin(tile(25px) - sin(saw(beat)) * 75%) * 75% + 25%)\n}\n\nrun bpm\n"
+        },
+        {
+            id: "candy_cane",
+            number: "",
+            name: "Candy cane",
+            description: "Candy cane: red and white stripes that turn slowly",
+            category: "Party and seasons",
+            featured: 0,
+            code: "# @desc Candy cane: red and white stripes that turn slowly\n# @category Party and seasons\n\n# @param size 4px..30px\n# @param period 500ms..20s\nanim candy_cane(size = 8px, period = 3s) {\n  draw 0xFFFFFF\n  # a sine wave with its middle stretched to the full range: stripes with soft edges, which glide\n  draw 0xFF0000 * ((sin(tile(size) - saw(period)) - 33%) * 300%)\n}\n\nrun candy_cane\n"
+        },
+        {
+            id: "champagne",
+            number: "",
+            name: "Champagne",
+            description: "Champagne: golden, with fine bubbles rising",
+            category: "Party and seasons",
+            featured: 0,
+            code: "# @desc Champagne: golden, with fine bubbles rising\n# @category Party and seasons\n\n# @param density 1%..30%\nanim champagne(density = 2.5%) {\n  field bubbles\n  every 60ms { bubbles = max(shift(bubbles, 1) * 85%, spark(density)) }    # each bubble rises and fades\n  draw 0xE09818 * (noise(x * 2, 6s) * 20% + 45%)\n  draw 0xFFF8D0 * bubbles add\n}\n\nrun champagne\n"
+        },
+        {
+            id: "christmas_lights",
+            number: "",
+            name: "Christmas lights",
+            description: "Christmas lights: a string of red, green, blue and amber bulbs, each glowing at its own pace",
+            category: "Party and seasons",
+            featured: 0,
+            code: "# @desc Christmas lights: a string of red, green, blue and amber bulbs, each glowing at its own pace\n# @category Party and seasons\n\n# four flat colors: indexed by a ramp that turns every 8 LEDs, each color holds 2 LEDs\npalette bulbs = [0xFF0000 @ 0%, 0xFF0000 @ 20%, 0x00C000 @ 22%, 0x00C000 @ 45%,\n                 0x0040FF @ 47%, 0x0040FF @ 70%, 0xFFA000 @ 72%, 0xFFA000 @ 100%]\n\n# @param period 300ms..10s\nanim christmas_lights(period = 1500ms) {\n  # one bulb every 2 LEDs, with one random level per bulb\n  draw bulbs[tile(8px)] * (tile(2px) < 50%) * (noise(tile(2px), period) * 70% + 30%)\n}\n\nrun christmas_lights\n"
+        },
+        {
+            id: "disco",
+            number: "",
+            name: "Disco",
+            description: "Disco: colored spots that jump to another place on every beat",
+            category: "Party and seasons",
+            featured: 0,
+            code: "# @desc Disco: colored spots that jump to another place on every beat\n# @category Party and seasons\n\n# @param beat 200ms..2s\n# @param count 1..8\nanim disco(beat = 500ms, count = 4) {\n  var pos[count] = 0px, hue[count] = 0%\n  var last = -1\n  if t / beat != last {                        # a new beat: other places, other colors\n    last = t / beat\n    for i in count {\n      pos[i] = rand(len)\n      hue[i] = rand(100%)\n    }\n  }\n  for i in count {\n    draw rainbow[hue[i]] * blob(pos[i], len / 10, 2px) * (100% - saw(beat) * 70%) add     # each spot dims until the next beat\n  }\n}\n\nrun disco\n"
+        },
+        {
+            id: "halloween",
+            number: "",
+            name: "Halloween",
+            description: "Halloween: in a dim purple fog, pairs of eyes open, stare, blink and vanish",
+            category: "Party and seasons",
+            featured: 0,
+            code: "# @desc Halloween: in a dim purple fog, pairs of eyes open, stare, blink and vanish\n# @category Party and seasons\n\npalette fog = [0x100018, 0x300040, 0x401000, 0x100018]\n\n# @param count 1..4\nanim halloween(color = 0xFF2000, count = 2) {\n  var pos[count] = 0px\n  var age[count] = 201                         # in steps of 20 ms; negative while waiting, 201 when gone\n  every 20ms {\n    for i in count {\n      age[i] += 1\n      if age[i] > 200 {                        # gone: wait, then open somewhere else\n        age[i] = -rand(10, 120)\n        pos[i] = rand(2px, len - 5px)\n      }\n    }\n  }\n  draw fog[noise(x * 2, 8s, 30s)] * 70%\n  for i in count {\n    # open in half a second, a blink after two seconds, closed again after four\n    if age[i] >= 0 && (age[i] < 100 || age[i] >= 108) {\n      let open = scale(age[i], 0, 25, 0%, 100%) - scale(age[i], 175, 200, 0%, 100%)\n      draw color * (blob(pos[i], 1px, 0.5px) + blob(pos[i] + 3px, 1px, 0.5px)) * open\n    }\n  }\n}\n\nrun halloween\n"
+        },
+        {
+            id: "heartbeat",
+            number: "",
+            name: "Heartbeat",
+            description: "Heartbeat: two beats and a rest",
+            category: "Party and seasons",
+            featured: 0,
+            code: "# @desc Heartbeat: two beats and a rest\n# @category Party and seasons\n\n# @param period 500ms..3s\nanim heartbeat(color = 0xFF0030, period = 1200ms) {\n  let p = saw(period)\n  # a strong beat during the first 18% of the period, a weaker one from 26% to 46%\n  let beat = sin(scale(p, 0%, 18%, 0%, 100%)) + sin(scale(p, 26%, 46%, 0%, 100%)) * 70%\n  draw color * (beat * 85% + 15%)\n}\n\nrun heartbeat\n"
+        },
+        {
+            id: "playlist",
+            number: "",
+            name: "Playlist",
+            description: "Playlist: four effects in turn, each one fading into the next",
+            category: "Party and seasons",
+            featured: 0,
+            code: "# @desc Playlist: four effects in turn, each one fading into the next\n# @category Party and seasons\n\npalette lava = [0xD03C1A, 0xF57A2C, 0xFF9030, 0xEC6432, 0xB02E14, 0xD03C1A]\npalette ocean = [0x000820, 0x003060, 0x0080A0, 0x40C0C0, 0x003060, 0x000820]\n\nanim glow {\n  draw lava[x + drift(12s)]\n  draw 0xFFE4BC * blob(drift(7s, 3px, len - 3px), 2px, 8px) * 60%\n}\n\nanim sea {\n  draw ocean[noise(x * 3, 9s, 40s)]\n  draw 0xFFFFFF * noise(x * 6, 4s, -25s) * 20% add\n}\n\nanim stars {\n  field glint\n  every 40ms { glint = max(glint * 92%, spark(1.5%)) }\n  draw 0x000020\n  draw 0xFFFFFF * glint\n}\n\nanim swirl {\n  draw rainbow[sin(x * 3 + saw(4s)) * 50% + sin(x * 5 - saw(7s)) * 50%]\n}\n\n# the same fade on two `play` that follow each other is a cross-fade\nseq playlist loop {\n  play glow 8s fade 2s\n  play sea 8s fade 2s\n  play stars 8s fade 2s\n  play swirl 8s fade 2s\n}\n\nrun playlist\n"
+        },
+        {
+            id: "police",
+            number: "",
+            name: "Police lights",
+            description: "Police lights: red and blue halves alternating",
+            category: "Party and seasons",
+            featured: 0,
+            code: "# @desc Police lights: red and blue halves alternating\n# @category Party and seasons\n\nanim police {\n  if t / 300ms % 2 == 0 {\n    draw 0xFF0000 * bar(0, len / 2)\n  } else {\n    draw 0x0000FF * bar(len / 2, len)\n  }\n}\n\nrun police\n"
+        },
+        {
+            id: "show",
+            number: "",
+            name: "Show",
+            description: "Show: a sequence that cross-fades between two colors, then gives three pulses, in a loop",
+            category: "Party and seasons",
+            featured: 0,
+            code: "# @desc Show: a sequence that cross-fades between two colors, then gives three pulses, in a loop\n# @category Party and seasons\n\nanim solid(color = 0x0000FF) { draw color }\nanim red = solid(color = 0xFF0000)\n# @param period 500ms..5s\nanim pulse(period = 2s) { draw 0xFFFFFF * sin(saw(period), 10%, 60%) }\n\nseq show loop {\n  play solid 5s fade 1s\n  play red 5s fade 1s\n  repeat 3 {\n    play pulse 2s\n    wait 500ms\n  }\n}\n\nrun show\n"
+        },
+        {
+            id: "tricolor",
+            number: "",
+            name: "Tricolor",
+            description: "Tricolor: three colors of your choice side by side, waving gently",
+            category: "Party and seasons",
+            featured: 0,
+            code: "# @desc Tricolor: three colors of your choice side by side, waving gently\n# @category Party and seasons\n\n# @param period 1s..20s\nanim tricolor(color1 = 0x0050C8, color2 = 0xFFFFFF, color3 = 0xF02030, period = 3s) {\n  let wave = sin(x * 2 - saw(period)) * 35% + 65%\n  draw color1 * bar(0, len / 3) * wave\n  draw color2 * bar(len / 3, len * 2 / 3) * wave\n  draw color3 * bar(len * 2 / 3, len) * wave\n}\n\nrun tricolor\n"
+        },
+        {
+            id: "vu_meter",
+            number: "",
+            name: "VU meter",
+            description: "VU meter: a level with a peak marker that falls slowly. Random here; on a device, feed it with input(\"volume\")",
+            category: "Party and seasons",
+            featured: 0,
+            code: "# @desc VU meter: a level with a peak marker that falls slowly. Random here; on a device, feed it with input(\"volume\")\n# @category Party and seasons\n\npalette meter = [0x00FF00 @ 0%, 0xFFFF00 @ 65%, 0xFF0000 @ 100%]\n\nanim vu_meter {\n  var peak = 0px\n  # the level; with a sound sensor, write: scale(input(\"volume\"), 0, 255, 0, len)\n  let level = drift(140ms, 0, len) * drift(2s, 50%, 100%)\n  every 20ms { peak -= len / 200 }              # the marker falls: the whole strip in 4 seconds\n  if level > peak { peak = level }             # and is pushed up by the level\n  draw meter[x] * bar(0, level)\n  draw 0xFFFFFF * blob(peak, 1px, 0)\n}\n\nrun vu_meter\n"
+        },
+        {
+            id: "alarm",
+            number: "",
+            name: "Alarm",
+            description: "Alarm: red stripes run from the middle to both ends, over a red that pulses",
+            category: "Home and status",
+            featured: 0,
+            code: "# @desc Alarm: red stripes run from the middle to both ends, over a red that pulses\n# @category Home and status\n\n# @param period 200ms..3s\nanim alarm(color = 0xFF0000, period = 600ms) {\n  draw color * sin(saw(period), 10%, 40%)\n  draw color * sq(tile(6px) + saw(period)) * bar(0, len / 2)         # toward the start\n  draw color * sq(tile(6px) - saw(period)) * bar(len / 2, len)       # toward the end\n}\n\nrun alarm\n"
+        },
+        {
+            id: "charging",
+            number: "",
+            name: "Charging",
+            description: "Charging: a battery level, with a pulse that runs up to it",
+            category: "Home and status",
+            featured: 0,
+            code: "# @desc Charging: a battery level, with a pulse that runs up to it\n# @category Home and status\n\n# @param level 0%..100%\n# @param period 500ms..5s\nanim charging(color = 0x20E040, level = 65%, period = 1500ms) {\n  let top = len * level\n  draw color * 8%                                                    # the empty part\n  draw color * bar(0, top, 1px) * 55%                                # the charge\n  draw color * blob(saw(period, 0, top), 2px, 3px) * bar(0, top) add\n}\n\nrun charging\n"
+        },
+        {
+            id: "doorbell",
+            number: "",
+            name: "Doorbell",
+            description: "Doorbell: two chimes, each one a wave that runs from the middle to both ends",
+            category: "Home and status",
+            featured: 0,
+            code: "# @desc Doorbell: two chimes, each one a wave that runs from the middle to both ends\n# @category Home and status\n\n# @param period 1s..15s\nanim doorbell(color1 = 0xFFC040, color2 = 0x40A0FF, period = 4s) {\n  let p = saw(period)\n  let a = scale(p, 0%, 25%, 0%, 100%)          # the first chime\n  let b = scale(p, 20%, 50%, 0%, 100%)         # the second one\n  draw color1 * (blob(len / 2 - len / 2 * a, 2px, 3px) + blob(len / 2 + len / 2 * a, 2px, 3px)) * sin(a) add\n  draw color2 * (blob(len / 2 - len / 2 * b, 2px, 3px) + blob(len / 2 + len / 2 * b, 2px, 3px)) * sin(b) add\n}\n\nrun doorbell\n"
+        },
+        {
+            id: "gauge",
+            number: "",
+            name: "Gauge",
+            description: "Gauge: shows a value from 0 to 100% on a scale from blue to red. Set `level` from a rule or from Berry",
+            category: "Home and status",
+            featured: 0,
+            code: "# @desc Gauge: shows a value from 0 to 100% on a scale from blue to red. Set `level` from a rule or from Berry\n# @category Home and status\n\npalette cold_to_hot = [0x0040FF, 0x00E0A0, 0xFFE000, 0xFF2000]\n\n# @param level 0%..100%\nanim gauge(level = 60%) {\n  var shown = 0px\n  every 20ms { shown += (len * level - shown) / 8 }      # the bar follows the level smoothly\n  draw cold_to_hot[x] * 10%                              # the scale\n  draw cold_to_hot[x] * bar(0, shown, 1px)\n}\n\nrun gauge\n"
+        },
+        {
+            id: "night_light",
+            number: "",
+            name: "Night light",
+            description: "Night light: a dim warm glow that breathes very slowly",
+            category: "Home and status",
+            featured: 0,
+            code: "# @desc Night light: a dim warm glow that breathes very slowly\n# @category Home and status\n\n# @param level 2%..60%\n# @param period 2s..1m\nanim night_light(color = 0xFF7020, level = 15%, period = 8s) {\n  draw color * level * sin(saw(period), 70%, 100%)\n}\n\nrun night_light\n"
+        },
+        {
+            id: "notification",
+            number: "",
+            name: "Notification",
+            description: "Notification: two soft pulses that open from the middle, then a pause",
+            category: "Home and status",
+            featured: 0,
+            code: "# @desc Notification: two soft pulses that open from the middle, then a pause\n# @category Home and status\n\n# @param period 1s..15s\nanim notification(color = 0x2080FF, period = 3s) {\n  let p = saw(period)\n  let a = scale(p, 0%, 35%, 0%, 100%)          # the first pulse, during the first third of the period\n  let b = scale(p, 20%, 55%, 0%, 100%)         # the second one, a little later\n  draw color * blob(len / 2, len * a, 3px) * sin(a) add\n  draw color * blob(len / 2, len * b, 3px) * sin(b) add\n}\n\nrun notification\n"
+        },
+        {
+            id: "staircase",
+            number: "",
+            name: "Staircase",
+            description: "Staircase: the light walks along the strip, stays, then goes off the same way",
+            category: "Home and status",
+            featured: 0,
+            code: "# @desc Staircase: the light walks along the strip, stays, then goes off the same way\n# @category Home and status\n\n# @param walk 500ms..20s\n# @param stay 1s..5m\nanim staircase(color = 0xFFD8A0, walk = 3s, stay = 5s) {\n  let p = t % (walk * 2 + stay + 2s)                                             # then 2 s of dark, and again\n  let front = scale(p, 0, walk, -3px, len + 3px)                                 # where the light has arrived\n  let back = scale(p, walk + stay, walk * 2 + stay, -3px, len + 3px)             # where the dark has arrived\n  draw color * bar(back, front, 3px)\n}\n\nrun staircase\n"
+        },
+        {
+            id: "timer",
+            number: "",
+            name: "Timer",
+            description: "Timer: the strip fills up in a given time, then flashes. A kitchen timer",
+            category: "Home and status",
+            featured: 0,
+            code: "# @desc Timer: the strip fills up in a given time, then flashes. A kitchen timer\n# @category Home and status\n\n# @param duration 5s..1h\nanim timer(color = 0x00C0FF, alert = 0xFF2000, duration = 20s) {\n  if t < duration {\n    draw color * 8%                                          # what is left to fill\n    draw color * bar(0, scale(t, 0, duration, 0, len))\n  } else {\n    draw alert * sq(saw(600ms))                              # time is up\n  }\n}\n\nrun timer\n"
+        },
+        {
+            id: "traffic_light",
+            number: "",
+            name: "Traffic light",
+            description: "Traffic light: green, amber and red in turn, each on its third of the strip",
+            category: "Home and status",
+            featured: 0,
+            code: "# @desc Traffic light: green, amber and red in turn, each on its third of the strip\n# @category Home and status\n\n# `slot` is the third of the strip that the lamp takes: 0, 1 or 2\n# @param slot 0..2\n# @param level 2%..100%\nanim lamp(color = 0xFF0000, slot = 0, level = 100%) {\n  draw color * bar(len / 3 * slot + 1px, len / 3 * (slot + 1) - 1px, 1px) * level\n}\nanim amber = lamp(color = 0xFFA000, slot = 1)\nanim green = lamp(color = 0x00FF00, slot = 2)\n\n# the three lamps switched off, always visible under the one that is lit\nanim red_off = lamp(level = 6%)\nanim amber_off = lamp(color = 0xFFA000, slot = 1, level = 6%)\nanim green_off = lamp(color = 0x00FF00, slot = 2, level = 6%)\n\nseq cycle loop {\n  play green 4s\n  play amber 1500ms\n  play lamp 4s\n}\n\nrun red_off, amber_off, green_off, cycle\n"
+        },
+        {
+            id: "white",
+            number: "",
+            name: "White",
+            description: "White: a steady light, from cool daylight to warm white",
+            category: "Home and status",
+            featured: 0,
+            code: "# @desc White: a steady light, from cool daylight to warm white\n# @category Home and status\n\n# @param warmth 0%..100%\n# @param level 5%..100%\nanim white(warmth = 60%, level = 100%) {\n  draw blend(0xD0E4FF, 0xFFB060, warmth) * level\n}\n\nrun white\n"
         }
     ];
 
-    const categories = ["1. Getting Started", "2. Color Cycling", "3. Smooth Transitions", "4. Spatial Patterns", "5. Beacons & Moving", "6. Shutters & Sequences", "7. Crenel Patterns", "8. Templates"];
+    const categories = ["1. Getting Started", "2. Color Cycling", "3. Smooth Transitions", "4. Spatial Patterns", "5. Beacons & Moving", "6. Shutters & Sequences", "7. Crenel Patterns", "8. Reusable animations", "Classics", "Colors and gradients", "Comets and chases", "Fire and warm light", "Home and status", "Party and seasons", "Sparkles", "Water, sky and nature"];
+
+    // Sections of the studio list: { title, groups: [{ title, items: [ids] }] }
+    const sections = [
+        {"title": "Featured", "groups": [{"title": "", "items": ["fire_both_ends", "fire2012", "northern_lights", "pacifica", "juggle", "fireworks", "dinner_warm_glow", "twinkle_fox", "meteor_shower", "thunderstorm", "pride", "tide", "stacker", "hyperspace"]}]},
+        {"title": "Classics", "groups": [{"title": "", "items": ["alternate", "blink", "breathe", "color_bands", "color_fade", "color_jump", "color_loop", "wipe", "fill_and_empty", "rainbow", "wipe_colors", "solid", "strobe", "sweep", "chase", "wipe_center", "wipe_reverse", "wipe_inward"]}]},
+        {"title": "Fire and warm light", "groups": [{"title": "", "items": ["fire_both_ends", "fire2012", "dinner_warm_glow", "blue_fire", "candle", "candles", "embers", "fire", "fireside", "lava_flow", "lava_lamp"]}]},
+        {"title": "Water, sky and nature", "groups": [{"title": "", "items": ["northern_lights", "pacifica", "thunderstorm", "tide", "deep_sea", "drip", "fireflies", "forest", "ocean", "rain", "ripples", "snow", "starry_night", "summer_sky", "sunrise", "sunset", "waterfall"]}]},
+        {"title": "Comets and chases", "groups": [{"title": "", "items": ["juggle", "meteor_shower", "stacker", "hyperspace", "android", "bouncing_balls", "collision", "comet", "dual_scanner", "kitt", "scanner", "lighthouse", "marquee", "meteor", "newtons_cradle", "night_train", "radar", "rainbow_chase", "running_lights", "sinelon", "snake"]}]},
+        {"title": "Colors and gradients", "groups": [{"title": "", "items": ["pride", "chromatic_sort", "duo", "gradient", "moire_silk", "opal", "pastel", "plasma", "synthwave"]}]},
+        {"title": "Sparkles", "groups": [{"title": "", "items": ["twinkle_fox", "confetti", "dissolve", "fairy_lights", "fractal_bloom", "glitter", "gold_shimmer", "matrix", "sparkle", "twinkle"]}]},
+        {"title": "Party and seasons", "groups": [{"title": "", "items": ["fireworks", "bpm", "candy_cane", "champagne", "christmas_lights", "disco", "halloween", "heartbeat", "playlist", "police", "show", "tricolor", "vu_meter"]}]},
+        {"title": "Home and status", "groups": [{"title": "", "items": ["alarm", "charging", "doorbell", "gauge", "night_light", "notification", "staircase", "timer", "traffic_light", "white"]}]},
+        {"title": "Learn step by step", "groups": [{"title": "1. Getting Started", "items": ["chap_1_10_plain", "chap_1_20_plain_custom_color", "chap_1_30_twinkle", "chap_1_40_twinke_params", "chap_1_50_twinke_night"]}, {"title": "2. Color Cycling", "items": ["chap_2_10_palette_rotation", "chap_2_20_palette_rotation"]}, {"title": "3. Smooth Transitions", "items": ["chap_3_10_color_transition", "chap_3_20_color_transition_palette"]}, {"title": "4. Spatial Patterns", "items": ["chap_4_10_color_pattern", "chap_4_12_color_pattern_spatial_2", "chap_4_15_color_pattern_spatial_osc", "chap_4_18_color_pattern_spatial_rotate", "chap_4_30_color_pattern_meter", "chap_4_35_color_pattern_meter_random"]}, {"title": "5. Beacons & Moving", "items": ["chap_5_10_beacon", "chap_5_15_beacon_slew", "chap_5_20_beacon_slew_osc", "chap_5_30_cylon", "chap_5_40_cylon_rainbow", "chap_5_50_cylon_as_opacity"]}, {"title": "6. Shutters & Sequences", "items": ["chap_6_10_shutter", "chap_6_20_shutter_rotating_colors", "chap_6_30_shutter_central_rotating_colors", "chap_6_40_shutter_central_inoutin"]}, {"title": "7. Crenel Patterns", "items": ["chap_7_10_crenel", "chap_7_20_crenel_nb_pulses", "chap_7_30_crenel_size", "chap_7_40_crenel_colors", "chap_7_50_crenel_opacity"]}, {"title": "8. Reusable animations", "items": ["chap_8_10_cylon_simple", "chap_8_20_color_cycle", "chap_8_30_shutter_bidir_flags"]}]},
+    ];
 
     /**
      * AnimationExamples - Provides access to example animations
@@ -299,6 +1327,15 @@
          */
         getCategories() {
             return categories;
+        }
+
+        /**
+         * Get the sections of the studio list: the featured effects, the effects by
+         * category, then the tutorials
+         * @returns {Array} Array of { title, groups: [{ title, items: [ids] }] }
+         */
+        getSections() {
+            return sections;
         }
 
         /**

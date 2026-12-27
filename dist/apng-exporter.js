@@ -9,7 +9,7 @@
  * 
  * APNG provides full 24-bit color support without GIF's 256 color limitation.
  * 
- * Part of the Berry Animation Framework Browser Simulator.
+ * Part of the Berry Animation Simulator.
  * Requirements: 15.3, 18.1
  * Task: 18.2 - Create APNGExporter JavaScript class
  */

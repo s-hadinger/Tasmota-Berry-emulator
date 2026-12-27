@@ -8,8 +8,8 @@
  * without requiring actual filesystem access in the browser.
  * 
  * Usage:
- *   window.virtualFS.registerFile('animation.be', 'class Animation ... end');
- *   // Berry can now: import animation
+ *   window.virtualFS.registerFile('anim_1d.be', 'var anim_1d = module("anim_1d") ... return anim_1d');
+ *   // Berry can now: import anim_1d
  */
 
 class VirtualFS {
@@ -24,10 +24,10 @@ class VirtualFS {
     /**
      * Normalize a file path to a canonical form.
      * Handles multiple path formats:
-     *   - '/animation.be' -> 'animation.be'
-     *   - 'animation.be' -> 'animation.be'
-     *   - 'animation' -> 'animation' (will try with .be extension)
-     *   - './animation.be' -> 'animation.be'
+     *   - '/anim_1d.be' -> 'anim_1d.be'
+     *   - 'anim_1d.be' -> 'anim_1d.be'
+     *   - 'anim_1d' -> 'anim_1d' (will try with .be extension)
+     *   - './anim_1d.be' -> 'anim_1d.be'
      *   - 'path/to/file.be' -> 'path/to/file.be'
      * 
      * @param {string} path - The file path to normalize
@@ -48,7 +48,7 @@ class VirtualFS {
     /**
      * Register a file in the virtual filesystem.
      * 
-     * @param {string} path - File path (e.g., 'animation.be', '/animation.be')
+     * @param {string} path - File path (e.g., 'anim_1d.be', '/anim_1d.be')
      * @param {string} content - File content as a string
      */
     registerFile(path, content) {

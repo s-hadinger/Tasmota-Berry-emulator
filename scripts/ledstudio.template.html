@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasmota LED Anim-1D Studio</title>
+<link rel="icon" href="data:image/x-icon;base64,AAABAAEAEBACAAEAAQCwAAAAFgAAACgAAAAQAAAAIAAAAAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////AP5/b+H6X2/h8k9v4eZnb+Hud2/h7ndv4e53b+FmZm/hMkxv4ZgZb+HOc2/h5+dv4fPPb+H5n2/h/D9v4f5/b+EAAO4EAADuBAAA7gQAAO4EAADuBAAA7gQAAO4EAADuBAAA7gQAAO4EAADuBAAA7gQAAO4EAADuBAAA7gQAAO4E">
+<link rel="stylesheet" href="codemirror/codemirror.min.css">
+<link rel="stylesheet" href="codemirror/dialog.min.css">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header>
+  <!-- The logo is written here so that the single file holds it -->
+  <nav class="brands" aria-label="Tasmota">
+    <a href="https://tasmota.github.io/docs/" target="_blank" rel="noopener" title="Tasmota documentation" aria-label="Tasmota documentation">
+      <svg width="26" height="26" viewBox="0 0 170.38 170.38" fill="#fff" aria-hidden="true"><path d="M85.19 0 0 85.19l9.73 9.74 75.46-75.46 75.46 75.46 9.73-9.74Z"/><path d="M85.19 60.08a52.6 52.6 0 0 0-18.74 101.76V146.7a38.79 38.79 0 0 1 11.86-72.2v95.88h13.77V74.5a38.79 38.79 0 0 1 11.85 72.2v15.14a52.6 52.6 0 0 0-18.74-101.76Z"/></svg>
+    </a>
+  </nav>
+  <h1><b>Tasmota</b> <span>LED Anim-1D Studio</span></h1>
+  <noscript>This page needs JavaScript.</noscript>
+  <span class="sp"></span>
+  <div id="transport" class="row"></div>
+</header>
+
+<!-- "loading" until the program starts: the strip is the progress bar, #boot says what is going on -->
+<section class="stage loading" id="stage" aria-label="Strip preview">
+  <div class="stage-head">
+    <div class="readout">Strip preview <span id="pixels"></span></div>
+    <div class="effect">
+      <h2 id="name"></h2>
+      <p id="desc"></p>
+    </div>
+    <button id="tl" class="btn q" type="button" aria-expanded="false" aria-controls="trail" title="The last 12 seconds, time going down (Esc closes)">Open Timeline</button>
+  </div>
+  <div id="strip" class="strip"></div>
+  <div class="trail" id="trail">
+    <div class="trail-clip"><canvas id="wf"></canvas></div>
+    <div id="cursor"><span></span></div>
+  </div>
+  <span id="boot" class="boot" role="status">Loading…</span>
+</section>
+
+<main class="cols">
+  <section class="col lib" aria-label="Animations">
+    <div class="row lib-h">
+      <h3>Animations</h3>
+      <span class="sp"></span>
+      <button id="undo" class="btn chip" type="button" disabled>Undo</button>
+    </div>
+    <input id="q" type="search" placeholder="Search animations" aria-label="Search animations">
+    <div id="cards"></div>
+  </section>
+  <div class="col adjust">
+    <section><h3>Adjustments</h3><div id="params"></div></section>
+    <section><h3>Strip settings</h3><div id="stripset"></div></section>
+    <section><h3>Export</h3><div id="actions"></div></section>
+  </div>
+  <section class="col prog" aria-label="Program">
+    <h3>Program</h3>
+    <div id="code"></div>
+  </section>
+</main>
+
+<div id="pop" hidden><canvas></canvas><span>Its first 6 seconds, time going down</span></div>
+
+<!-- studio.js comes first: it defines what berry.js calls. The page starts when everything is loaded. -->
+<script src="studio.js"></script>
+<script src="virtual-fs.js"></script>
+<script src="berry-modules.js"></script>
+<script src="berry.js"></script>
+<script src="berry-vm.js"></script>
+<script src="dsl-transpiler.js"></script>
+<script src="animation-examples.js"></script>
+<script src="fflate.min.js"></script>
+<script src="apng.js"></script>
+<script src="codemirror/codemirror.min.js"></script>
+<script src="codemirror/searchcursor.min.js"></script>
+<script src="codemirror/dialog.min.js"></script>
+<script src="codemirror/search.min.js"></script>
+</body>
+</html>

@@ -4,7 +4,7 @@
  * Provides Start/Stop/Compile buttons, FPS display, status messages,
  * and parameter sliders with Tasmota-style gradient backgrounds.
  * 
- * Part of the Berry Animation Framework Browser Simulator.
+ * Part of the Berry Animation Simulator.
  * Requirements: 8.2, 8.4, 9.2
  * Reference: TASMOTA_WEBUI_CODING_GUIDE.md
  */

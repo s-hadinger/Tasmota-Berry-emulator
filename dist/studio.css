@@ -1,0 +1,347 @@
+/* LED Anim-1D Studio (ledstudio.html): the colours and the controls of the Tasmota web interface. */
+:root {
+  --c_bg: #252525; --c_frm: #4f4f4f; --c_ttl: #eaeaea; --c_txt: #eaeaea; --c_txtwrn: #ff5661;
+  --c_btn: #1fa3ec; --c_btnrst: #d43535; --c_btnsv: #47c266;
+  --c_csl: #191c1e; --c_csltxt: #85d550; --c_tab: #abb3b7;
+  --panel: #25282a; --well: #171a1c; --line: #3d4245;
+  --accent-text: #83d0fb; --radius: 7px;
+  --gutter: clamp(12px, 1.4vw, 24px);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --strip-h: 120px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: #17191a; color: var(--c_txt);
+  font-family: verdana, sans-serif; font-size: 14px; overflow: hidden;
+}
+h1, h2 { margin: 0; color: var(--c_ttl); font-weight: bold; }
+h1 { display: flex; align-items: center; gap: 14px; font-size: 1.12rem; }
+h1 b { letter-spacing: -.045em; }
+h1 span { padding-left: 14px; border-left: 1px solid var(--c_frm); font-size: clamp(1.25rem, 2vw, 1.6rem); letter-spacing: -.035em; }
+h2 { font-size: 1.2rem; }
+h3 { margin: 0 0 14px; font-size: 1rem; letter-spacing: -.025em; }
+.sp { flex: 1; }
+[hidden] { display: none !important; }
+
+/* Tasmota action colours, with quiet buttons for secondary actions */
+.btn {
+  border: 1px solid transparent; border-radius: .3rem; background: var(--c_btn); color: #092331;
+  font: inherit; font-size: .8rem; font-weight: bold; line-height: 2rem; padding: 0 .8rem; cursor: pointer;
+  transition: background-color .18s, border-color .18s; white-space: nowrap;
+}
+.btn:hover { background: #55baf2; }
+.btn:disabled { opacity: .35; cursor: default; pointer-events: none; }
+.btn.g { background: var(--c_btnsv); color: #0b2813; } .btn.g:hover { background: #6bd685; }
+.btn.q, .btn.chip { background: #303538; border-color: #494f52; color: var(--c_txt); }
+.btn.q:hover, .btn.chip:hover { background: #394146; border-color: #69757c; }
+.btn.chip { line-height: 1.55rem; padding: 0 .5rem; font-size: .74rem; font-weight: normal; }
+.btn.chip[aria-pressed=true] { color: var(--accent-text); background: #183748; border-color: #39728e; }
+.btn:focus-visible, .pick:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .card:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--c_btn); outline-offset: 2px;
+}
+select, input[type=number], input[type=search] {
+  min-width: 0; border: 1px solid #535a5e; border-radius: .3rem; background: var(--well); color: var(--c_txt);
+  font: inherit; padding: 6px 8px;
+}
+input[type=number] { width: 4.6rem; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+header .row { flex-wrap: nowrap; gap: 6px; }
+
+/* sliders: a rounded track and the grey thumb with a white ring of the Tasmota main page */
+input[type=range] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 1.5rem; margin: 0;
+  --track: linear-gradient(to right, #236181, var(--c_btn));
+  border-radius: .3rem; background: var(--track) center / 100% 6px no-repeat; cursor: pointer;
+}
+input[type=range].lvl { --track: linear-gradient(to right, #0a0a0a, #fff); }
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 1rem; height: 1rem; border-radius: 50%;
+  background: #636872; border: 2px solid #fff; box-shadow: 0 0 3px #000;
+}
+input[type=range]::-moz-range-thumb {
+  width: .8rem; height: .8rem; border-radius: 50%;
+  background: #636872; border: 2px solid #fff; box-shadow: 0 0 3px #000;
+}
+input[type=color] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 1.5rem; padding: 0;
+  border: 0; border-radius: .3rem; background: none; cursor: pointer;
+}
+input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type=color]::-webkit-color-swatch { border: 0; border-radius: .3rem; }
+input[type=color]::-moz-color-swatch { border: 0; border-radius: .3rem; }
+
+/* one parameter */
+.prm + .prm { margin-top: 12px; }
+.prm-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 5px; }
+.prm-h label { font-weight: bold; text-transform: capitalize; }
+.prm-h i { color: var(--c_tab); font-size: .8rem; font-style: normal; }
+.prm-h output { margin-left: auto; color: var(--accent-text); font: .8rem var(--mono); }
+.prm-h input[type=checkbox] { margin-left: auto; align-self: center; width: 1.1rem; height: 1.1rem; accent-color: var(--c_btn); cursor: pointer; }
+.prm-h label[for] { cursor: pointer; }
+/* the choices of a palette: a button like a select, and a list where each choice shows its colors */
+.pick {
+  display: flex; align-items: center; gap: 6px; margin-left: auto; max-width: 62%; padding: 2px 6px;
+  border: 1px solid #535a5e; border-radius: .3rem; background: var(--well); color: var(--c_txt);
+  font: inherit; font-size: .85rem; cursor: pointer;
+}
+.pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick::after { content: ''; flex: none; border: 4px solid transparent; border-top-color: currentColor; border-bottom: 0; }
+.pick-menu {
+  position: fixed; z-index: 50; display: flex; flex-direction: column; overflow: auto; padding: 4px;
+  background: var(--c_csl); border: 1px solid var(--c_frm); border-radius: .3rem; box-shadow: 0 6px 20px #000c;
+}
+.pick-menu button {
+  display: flex; align-items: center; gap: 8px; flex: none; padding: 5px 8px;
+  border: 0; border-radius: .3rem; background: none; color: var(--c_txt);
+  font: inherit; font-size: .85rem; text-align: left; cursor: pointer;
+}
+.pick-menu button::before { content: ''; flex: none; width: .8rem; color: var(--c_btn); }
+.pick-menu button.on::before { content: '\2713'; }
+.pick-menu button:hover, .pick-menu button:focus-visible { background: var(--c_frm); outline: 0; }
+.pick-menu span { flex: 1; margin-right: 8px; white-space: nowrap; }
+.pick-menu i { flex: none; width: 130px; height: 14px; border-radius: 3px; box-shadow: 0 0 0 1px #ffffff26; }
+.pal { display: flex; gap: 3px; }
+.pal input { box-shadow: 0 0 0 1px #ffffff21; }
+.pal input { flex: 1; min-width: 0; }
+.hint { color: var(--c_tab); margin: 0; }
+.fld { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+.fld > span { width: 5.3rem; flex: none; }
+.fld input[type=checkbox] { width: 1.1rem; height: 1.1rem; accent-color: var(--c_btn); }
+.fld:last-child { margin-bottom: 0; }
+.pixel-count, .presets { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.pixel-count { column-gap: 8px; margin-bottom: 12px; }
+.pixel-count .fld { margin: 0; }
+
+/* the strip: glow behind, LEDs in front */
+.strip { position: relative; width: 100%; height: var(--strip-h); }
+.strip canvas { position: absolute; left: 0; width: 100%; }
+.strip .glow {
+  top: 0; height: 100%; transform: scaleY(.65); opacity: .7;
+  /* no boost of saturation or brightness here: it clips the main colour of a LED, and the little it gets
+     from its neighbours then shows as much (a blue LED next to a red one glowed purple) */
+  filter: blur(calc(var(--strip-h) * .18));
+}
+.strip .core { top: 50%; transform: translateY(-50%); filter: blur(.8px); }
+/* behind a diffuser: one even band of light over the glow */
+.strip .bar {
+  top: 50%; height: var(--bar-h, 14px); transform: translateY(-50%); display: none;
+  border-radius: 999px; filter: blur(2.5px);
+}
+.strip.diffused .glow { filter: blur(calc(var(--strip-h) * .24)) saturate(1.3) brightness(1.15); }
+.strip.diffused::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: var(--bar-h, 14px);
+  transform: translateY(-50%); border-radius: 999px; background: #0e0e0e;
+}
+.strip.diffused .core { display: none; }
+.strip.diffused .bar { display: block; }
+.strip.rev, .wf.rev { transform: scaleX(-1); }
+.wf { image-rendering: pixelated; display: block; width: 100%; height: 100%; }
+
+/* the list of animations: a name, the strip playing, one line of text */
+.card {
+  display: grid; grid-template-columns: clamp(50px, 5vw, 80px) minmax(0, 1fr); grid-template-areas: "sample name" "sample description";
+  align-items: center; flex: none; gap: 3px 10px; text-align: left; padding: 8px;
+  border: 1px solid var(--line); border-radius: .3rem; cursor: pointer;
+  background: #202325; color: var(--c_txt); overflow: hidden; font: inherit;
+  transition: border-color .18s, background-color .18s;
+}
+.card:hover { background: #2b3033; border-color: #636c71; }
+.card.on { background: #1e303a; border-color: #387998; box-shadow: inset 3px 0 var(--c_btn); }
+.card-t { grid-area: name; align-self: end; font-size: .82rem; }
+.card-n { margin-right: 6px; font-style: normal; font-weight: normal; font-size: .8rem; color: var(--c_tab); }
+.sample { grid-area: sample; display: grid; align-items: center; height: 36px; padding-inline: 4px; background: #0d0f10; border: 1px solid #ffffff15; border-radius: 4px; }
+/* A single live canvas per card. The mask turns its one row of LEDs into a small luminous strip. */
+.mini {
+  display: block; width: 100%; height: 24px;
+  mask-image: linear-gradient(transparent, #0002 25%, #0006 40%, #000 44% 56%, #0006 60%, #0002 75%, transparent);
+}
+.card-d { grid-area: description; align-self: start; color: var(--c_tab); font-size: .74rem; line-height: 1.35; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* program text */
+.tabs { display: flex; align-items: center; gap: 3px; padding: 5px 8px; background: #202325; border-bottom: 1px solid var(--line); }
+.btn.tab { background: none; color: var(--c_tab); font-weight: normal; line-height: 1.6rem; }
+.btn.tab:hover { color: var(--c_txt); }
+.btn.tab.on { color: var(--accent-text); background: #203c4c; border-color: #355b70; }
+.code-err { display: none; margin-top: 6px; padding: 6px 8px; border-radius: .3rem; background: #3a1418; color: var(--c_txtwrn); font-size: .85rem; }
+.code-err.on { display: block; }
+
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 40; background: var(--c_btnsv); color: #fff; padding: 8px 16px; border-radius: .3rem; }
+.toast.bad { background: var(--c_btnrst); }
+
+/* ---- the page: strip on top, then animations, adjustments and program side by side ---- */
+body { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 12px; }
+header {
+  display: flex; align-items: center; gap: 9px; padding: 7px var(--gutter); min-height: 52px;
+  background: var(--c_bg); border-bottom: 1px solid var(--line);
+}
+.brands { display: flex; flex: none; align-items: center; gap: 2px; }   /* the Tasmota logo */
+.brands a { display: block; padding: 4px; border-radius: .3rem; transition-duration: .4s; }
+.brands a:hover { background: var(--c_frm); }
+.brands svg { display: block; fill: var(--c_btn); }
+#transport select { height: calc(2rem + 2px); font: .8rem var(--mono); }
+.playback::before { content: ''; display: inline-block; width: 4px; height: 9px; margin-right: 7px; border-inline: 2px solid; }
+.playback.paused::before { width: 0; height: 0; border: 5px solid transparent; border-right: 0; border-left: 8px solid; }
+
+/* the stage: the strip and, under it, a thin view of the last seconds (the timeline) */
+.stage {
+  --strip-h: 65px;
+  position: relative; isolation: isolate; min-width: 0; overflow: hidden;
+  margin-inline: var(--gutter); padding: 16px 22px 0; background: #0c0e0f;
+  border: 1px solid var(--line); border-radius: var(--radius);
+}
+.stage::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(circle, #354046 0.7px, transparent 1px) 0 0 / 12px 12px;
+  opacity: .32; pointer-events: none;
+}
+.stage-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "readout timeline" "effect timeline"; align-items: start; gap: 5px 12px;
+}
+.effect { grid-area: effect; display: flex; align-items: baseline; gap: 12px; overflow-wrap: anywhere; }
+.readout { grid-area: readout; display: flex; align-items: center; gap: 8px; color: var(--accent-text); font: bold .66rem var(--mono); letter-spacing: .09em; text-transform: uppercase; }
+.readout::before { content: ''; width: 15px; height: 3px; background: var(--c_btn); }
+#pixels { color: var(--c_tab); font-weight: normal; letter-spacing: 0; text-transform: none; }
+#pixels:not(:empty) { border-left: 1px solid #50595f; padding-left: 8px; }
+#name { flex: none; max-width: 50%; font-size: clamp(1.3rem, 2vw, 1.85rem); letter-spacing: -.055em; }
+#desc { margin: 0; color: #bac1c5; font-size: .8rem; line-height: 1.45; }
+.trail { position: relative; height: 30px; opacity: .55; cursor: pointer; transition: opacity .2s; }
+.trail:hover, .stage:has(#tl:hover) .trail { opacity: .9; }
+.trail-clip {      /* even brightness, and a short fade to black at the bottom only */
+  height: 100%; overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 14px), transparent);
+}
+.trail .wf { height: 400%; }        /* 12 s are kept; the closed view shows the last 3 */
+/* While the page loads, the strip is the progress bar: studio.js lights it from its start, in the Tasmota
+   blue. It breathes, and a line under it says what is going on. Until the script runs, the strip is
+   only a dim band. The opacity is animated because it keeps moving while the script is busy. */
+.boot { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; color: var(--c_tab); font-size: .85rem; pointer-events: none; }
+.stage.loading .strip { animation: loading .9s ease-in-out infinite alternate; }
+.strip:empty::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 14px;
+  transform: translateY(-50%); border-radius: 999px; background: #17384d;
+}
+@keyframes loading { from { opacity: .5; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .stage.loading .strip { animation: none; } }
+#tl { grid-area: timeline; font-size: .74rem; line-height: 1.75rem; }
+.tick, #cursor { display: none; }
+
+/* In timeline view the stage occupies the entire work area beneath the transport. */
+body:has(.stage.full) { height: 100dvh; overflow: hidden; grid-template-rows: auto minmax(0, 1fr); padding-bottom: 12px; }
+.stage.full { display: flex; flex-direction: column; }
+.stage.full ~ main { display: none; }
+.stage.full .strip, .stage.full .trail { margin-inline: 46px; width: auto; }
+.stage.full .strip { flex: none; }
+.stage.full .trail { flex: 1; min-height: 0; height: auto; opacity: 1; cursor: crosshair; }
+.stage.full .trail .wf { height: 100%; }
+.stage.full .tick { display: block; position: absolute; left: -58px; width: 50px; text-align: right; color: var(--c_tab); font-size: .75rem; transform: translateY(-50%); pointer-events: none; }
+.stage.full .tick::after { content: ''; position: absolute; left: 54px; top: 50%; width: 6px; border-top: 1px solid var(--c_frm); }
+.stage.full #cursor.on { display: block; position: absolute; left: -8px; right: -8px; border-top: 1px solid #fff; pointer-events: none; }
+#cursor span { position: absolute; right: -54px; top: -9px; width: 50px; font-size: .75rem; color: #fff; }
+
+.cols {
+  display: grid; grid-template-columns: minmax(230px, .8fr) minmax(320px, 1fr) minmax(350px, 1.45fr);
+  gap: 12px; min-height: 0; margin: 0 var(--gutter) var(--gutter);
+}
+.col { min-width: 0; min-height: 0; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.col.lib, .col.prog { display: flex; flex-direction: column; overflow: hidden; }
+.lib { padding: 0 12px 8px; }
+#q { width: 100%; margin-bottom: 4px; padding: 8px 10px; font-size: .8rem; }
+#q::placeholder { color: var(--c_tab); }
+.lib-h, .prog > h3, .adjust h3 { display: flex; align-items: center; min-height: 46px; margin: 0; flex-wrap: nowrap; }
+.lib-h { padding-inline: 1px; }
+.lib-h h3 { margin: 0; }
+.prog > h3 { padding: 0 14px; }
+
+/* the list, and the timeline of an animation, shown when the pointer rests on it */
+#cards { overflow: auto; display: flex; flex-direction: column; padding: 0 3px; min-height: 0; }
+/* its sections: a title with a triangle, which opens and closes it and stays in view while its cards scroll */
+.sec { flex: none; }
+.sec > summary {
+  position: sticky; top: 0; z-index: 1; padding: 9px 1px; cursor: pointer; user-select: none;
+  background: var(--panel); color: #ced5d9; font-weight: bold; font-size: .76rem;
+}
+.sec > summary:hover { color: var(--c_btn); }
+.sec > summary::marker { color: var(--c_tab); }
+.sec-n { float: right; font: .72rem var(--mono); color: var(--c_tab); }
+.grp { display: flex; flex-direction: column; gap: 6px; padding: 1px 0 8px; }
+.grp h4 { margin: 4px 2px 0; font-size: .8rem; font-weight: normal; color: var(--c_tab); }
+.none { margin: 8px 4px; color: var(--c_tab); }
+#pop { position: fixed; z-index: 15; background: #000; border: 1px solid var(--c_frm); border-radius: .3rem; padding: 8px; pointer-events: none; }
+#pop canvas { display: block; width: 240px; height: 150px; image-rendering: pixelated; }
+#pop span { display: block; margin-top: 6px; color: var(--c_tab); font-size: .75rem; }
+
+.adjust section { padding: 0 15px 16px; }
+.adjust section + section { border-top: 1px solid var(--line); }
+.adjust section + section h3 { min-height: 40px; font-size: .85rem; }
+.adjust section, .modal-box .fld { font-size: .82rem; }
+#actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+#actions .btn { padding-inline: .4rem; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; min-height: 32px; }
+#actions .btn:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+
+/* ---- program editor (CodeMirror) ---- */
+#code { display: flex; flex-direction: column; flex: 1; min-height: 0; border-top: 1px solid var(--line); }
+.editor { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.editor .CodeMirror {
+  position: absolute; inset: 0; height: auto;
+  font: 12.5px/1.55 var(--mono);
+}
+.cm-s-studio .CodeMirror-lines { padding-block: 10px; }
+.cm-s-studio.CodeMirror { background: var(--c_csl); color: #d8d8d8; }
+.cm-s-studio .CodeMirror-gutters { background: #1a1a1a; border-right: 1px solid var(--line); }
+.cm-s-studio .CodeMirror-linenumber { color: #8d969a; }
+.cm-s-studio .CodeMirror-cursor { border-left-color: #fff; }
+.cm-s-studio .CodeMirror-selected, .cm-s-studio.CodeMirror-focused .CodeMirror-selected { background: #264f78; }
+.cm-s-studio .cm-comment { color: #7f9f6f; font-style: italic; }
+.cm-s-studio .cm-meta { color: #b19cd9; }
+.cm-s-studio .cm-keyword { color: #5cb8f0; }
+.cm-s-studio .cm-builtin { color: #5fd0c5; }
+.cm-s-studio .cm-number { color: #f0c674; }
+.cm-s-studio .cm-string { color: #e8a060; }
+.cm-s-studio .err-line { background: #4a1a20; }
+.cm-s-studio .CodeMirror-dialog { background: var(--c_bg); color: var(--c_txt); border-bottom: 1px solid var(--c_frm); }
+.cm-s-studio .CodeMirror-dialog input { color: var(--c_txt); }
+
+/* ---- export dialog ---- */
+.modal { position: fixed; inset: 0; z-index: 50; background: #000a; display: flex; align-items: center; justify-content: center; }
+.modal-box { width: min(480px, 94vw); max-height: 94dvh; overflow: auto; background: var(--panel); border: 1px solid var(--c_frm); border-radius: var(--radius); padding: 20px; }
+.modal-box h2 { margin-bottom: 8px; }
+.modal-box .hint { margin-bottom: 18px; }
+.modal-box .fld i { color: var(--c_tab); font-style: normal; font-size: .85rem; }
+.modal-status { min-height: 1.3em; margin: 6px 0 14px; color: var(--c_tab); }
+.modal-status.bad, .boot.bad { color: var(--c_txtwrn); }
+
+/* Tablets keep the library beside the controls. On phones each pane gets the full width. */
+@media (max-width: 980px), (max-height: 540px) {
+  body { height: auto; min-height: 100%; overflow: auto; grid-template-rows: auto auto auto; align-content: start; }
+  body:has(.stage.full) { align-content: stretch; min-height: 0; }
+  .cols { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+  .lib { max-height: 65dvh; }
+  .prog { grid-column: 1 / -1; height: 65dvh; min-height: 300px; }
+}
+@media (max-width: 620px) {
+  body { gap: 9px; }
+  header { flex-wrap: wrap; gap: 6px; }
+  header .sp { display: none; }
+  h1 { flex: 1; gap: 8px; }
+  h1 span { padding-left: 8px; font-size: clamp(1.03rem, 4.5vw, 1.25rem); }
+  #transport { flex: 1 0 100%; }
+  .stage { --strip-h: 52px; padding: 12px 12px 0; }
+  .stage-head { grid-template-areas: "readout timeline" "effect effect"; align-items: center; gap: 5px 8px; }
+  .effect { gap: 8px; }
+  .stage.full .strip, .stage.full .trail { margin-inline: 35px; }
+  .stage.full .tick { left: -38px; width: 32px; }
+  .stage.full .tick::after { left: 34px; width: 3px; }
+  #cursor span { right: -32px; width: 30px; font-size: .62rem; }
+  .cols { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .lib { max-height: 45dvh; min-height: 180px; }
+  .modal-box .fld { flex-wrap: wrap; }
+}
+@media (pointer: coarse) {
+  .btn, .btn.chip, .btn.tab, #tl, #transport select { min-height: 36px; }
+  .sec > summary { padding-block: 13px; }
+  input[type=range] { height: 2rem; }
+}

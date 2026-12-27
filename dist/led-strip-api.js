@@ -1,5 +1,5 @@
 /**
- * LED Strip API for Berry Animation Framework
+ * LED Strip API for the Berry Animation Simulator
  * 
  * This module provides JavaScript functions that Berry code can call to interact
  * with the LED strip visualization in the browser. It's designed to be used by

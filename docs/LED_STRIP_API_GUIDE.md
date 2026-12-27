@@ -9,7 +9,7 @@ The LED Strip API provides a clean, reusable way to expose JavaScript functions 
 ### Files
 
 - **`dist/led-strip-api.js`** - Core API module that manages LED strip rendering and canvas sizing
-- **`dist/index.html`** - Main simulator using the consolidated API
+- **`dist/index.html`** - The classic simulator page, which uses this API (the studio, `ledstudio.html`, draws its own strip)
 
 ### How It Works
 
@@ -91,24 +91,12 @@ The actual pixel size is calculated to fit within the `maxCanvasWidth` constrain
 ### Berry Code Example
 
 ```berry
-import animation
-
-# Create a frame buffer
-var fb = animation.frame_buffer(30)
-
-# Set some colors
+# Create a LED strip and set some colors
+var strip = Leds(30)
 var i = 0
 while i < 30
-  fb.set_pixel_color(i, 0xFFFF0000)  # Red
+  strip.set_pixel_color(i, 0xFF0000)  # Red
   i += 1
-end
-
-# Create LED strip and copy colors
-var strip = Leds(30)
-var j = 0
-while j < 30
-  strip.set_pixel_color(j, fb.get_pixel_color(j))
-  j += 1
 end
 
 # Display on canvas
@@ -312,7 +300,7 @@ The animation loop (`AnimationLoop` class in `animation-loop.js`) drives Berry a
 1. **JavaScript Animation Loop**: Uses `requestAnimationFrame` for smooth 60 FPS rendering
 2. **Berry _fast_loop()**: A global Berry function defined in `tasmota_core.be` when running in browser mode (`__JS__ = true`)
 3. **tasmota.fast_loop()**: Called by `_fast_loop()`, iterates through all registered fast_loop closures
-4. **Animation Engine**: Registers its `on_tick()` method as a fast_loop closure when `engine.run()` is called
+4. **Animation Engine**: The `anim_1d` engine registers a fast_loop closure when a program starts
 
 ### The _fast_loop() Function
 
@@ -487,21 +475,3 @@ If using `setPixelSizeMode()`:
 - The pixel size is calculated based on LED count and max canvas width
 - Check `getPixelSize()` to see the actual calculated size
 - Increase `maxCanvasWidth` if you need larger pixels
-
-## Migration from renderer.js
-
-If you were previously using `renderer.js` with `LEDStripRenderer`:
-
-| Old (renderer.js) | New (led-strip-api.js) |
-|-------------------|------------------------|
-| `window.initLEDRenderer(...)` | `window.ledStripAPI.init(...)` |
-| `window.ledRenderer.renderFromHex(hex)` | `window.ledStripAPI.renderLEDStrip(hex)` |
-| `window.ledRenderer.setPixelSize(size)` | `window.ledStripAPI.setPixelSize(size)` |
-| `window.ledRenderer.setReversed(rev)` | `window.ledStripAPI.setReversed(rev)` |
-| `window.ledRenderer.resize(w, h)` | `window.ledStripAPI.setStripSize(w)` |
-
-The new API also adds:
-- `setPixelSizeMode()` for automatic pixel size calculation
-- `calculatePixelSize()` for manual calculation
-- `setMaxCanvasWidth()` for responsive constraints
-- `getPixelSize()` and `getPixelSizeMode()` getters
