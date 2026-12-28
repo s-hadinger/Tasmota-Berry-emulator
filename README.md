@@ -324,7 +324,7 @@ You need Make, Clang or GCC, and Python 3. The browser build also needs [Emscrip
 ./build.sh                        # native ./berry, then dist/berry.js and dist/ledstudio.html
 ```
 
-The studio page holds a preview of every example, rendered with the native `./berry` when the page is built. After a change of an example, of the library or of the studio sources, run the bundle scripts, `scripts/bundle-studio.py` last. The [CI](.github/workflows/studio.yml) fails when `dist/ledstudio.html` is out of date.
+The studio page holds a preview of every example, rendered with the native `./berry` when the page is built. After a change of an example, of the library or of the studio sources, run the bundle scripts, `scripts/bundle-studio.py` last. `scripts/bundle-studio.py --check` tells whether `dist/ledstudio.html` is out of date.
 
 The native interpreter alone:
 

@@ -87,7 +87,7 @@ python3 scripts/bundle-berry-modules.py                 # after changing src/*.b
 python3 scripts/bundle-animation-examples.py            # after changing anim_examples/ or anim_tutorials/
 python3 scripts/render-previews.py [--docs TASMOTA_DOCS]  # animated previews of the effects: docs/img/anim/, the README gallery, the gallery of docs/Anim-1D.md in tasmota/docs (needs Pillow, numpy)
 python3 scripts/bundle-studio.py                        # dist/ledstudio.html with the previews: after any change of what it holds (run last; needs ./berry)
-python3 scripts/bundle-studio.py --check                # fails when the tracked page is out of date, as the CI does
+python3 scripts/bundle-studio.py --check                # fails when the tracked page is out of date
 make -C berry-lang                                      # after changing be_anim_1d_ntv.c: native ./berry (about 30 s)
 source emsdk/emsdk_env.sh && make -C berry-lang BUILD_MODE=emsdk    # same for the browser: dist/berry.js
 ```
@@ -115,7 +115,6 @@ A build or a server run in the foreground of the command tool gets cut: start it
 
 After a change of the generated code or of the engine, also check the simulator in a browser (see Browser simulator).
 
-The CI (`.github/workflows/studio.yml`, GitHub, on a push to `main` and on pull requests) builds `./berry` and runs `bundle-studio.py --check`, after checking `berry-modules.js` and `animation-examples.js`. It commits and publishes nothing, and does not rebuild `berry.js`.
 
 ## Writing a new animation
 
