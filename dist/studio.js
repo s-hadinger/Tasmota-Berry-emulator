@@ -5,8 +5,9 @@
  * Load this file BEFORE berry.js: it defines the functions that the Berry interpreter
  * calls (frame display, strip size, brightness, print). The engine files are those of
  * index.html, unchanged: berry.js, berry-modules.js, virtual-fs.js, berry-vm.js,
- * dsl-transpiler.js, animation-examples.js; apng.js and fflate.min.js for the export;
- * codemirror/ for the editor.
+ * dsl-transpiler.js, animation-examples.js; apng.js for the export, fflate.min.js for the
+ * export and the previews; codemirror/ for the editor. The previews of the list are made
+ * when the page is built (window.animationPreviews, see scripts/previews.py).
  *
  * No server and no request: the page works opened from a disk (file://).
  */
@@ -71,7 +72,6 @@
   S.boot = async function () {
     await w.berryVM.waitReady();
     w.tasmota_millis = function () { return S.clock | 0; };
-    S.examples = w.animationExamples.getAll();
     var last = performance.now();
     (function tick(now) {
       requestAnimationFrame(tick);
@@ -83,6 +83,7 @@
       call('_fast_loop');
       if (S.frameId !== id) S.emit('frame', S.frame);
     })(last);
+    S.ready = true;
   };
 
   // Transpile and start a program. On a transpile error the previous program keeps running.
@@ -130,6 +131,7 @@
   };
   // A click in the list replaces the program: what was there goes to the undo stack first.
   S.select = async function (id) {
+    if (!S.ready) { S.pending = id; return; }      // the list is there before Berry: see init()
     var ex = S.examples.filter(function (e) { return e.id === id; })[0] || S.examples[0];
     var text = S.draft || S.src;
     if (S.current && !(S.current === ex && text === ex.code)) {
@@ -359,7 +361,7 @@
     S.emit('tweak');
   };
 
-  // ---- offline rendering, for the previews and the export ------------------------------
+  // ---- offline rendering, for the export -----------------------------------------------
   // The program from its start: `rows` frames, `step` ms apart, as RGB bytes.
   async function offline(src, rows, step, onProgress) {
     var r = await w.dslTranspiler.transpile(src);
@@ -396,23 +398,18 @@
     return r;
   };
 
-  // Renders every example of `list` for a few seconds. One interpreter only: nothing else runs meanwhile.
-  S.renderThumbs = async function (list, onOne) {
-    var keep = [S.leds, S.brightness];
-    S.busy = true;
-    S.leds = 30;
-    S.brightness = 100;
-    for (var i = 0; i < list.length; i++) {
-      var ex = list[i];
-      ex.thumb = await offline(ex.code, 120, 50);
-      if (onOne) onOne(ex, i + 1, list.length);
-      if (i % 4 === 3) await new Promise(function (r) { setTimeout(r, 0); });
-    }
-    exec('import anim_1d anim_1d.reset()');
-    S.leds = keep[0];
-    S.brightness = keep[1];
-    S.frame = null;
-    S.busy = false;
+  // The previews of the list, by example: the first seconds of each, rendered when the page was
+  // built (scripts/previews.py), with each frame stored as its difference with the one before.
+  S.loadThumbs = function (p) {
+    var bin = atob(p.data), z = new Uint8Array(bin.length), out = {}, i;
+    for (i = 0; i < bin.length; i++) z[i] = bin.charCodeAt(i);
+    var all = w.fflate.unzlibSync(z), row = p.leds * 3, size = p.rows * row;
+    p.ids.forEach(function (id, k) {
+      var rgb = all.subarray(k * size, (k + 1) * size);
+      for (var j = row; j < size; j++) rgb[j] += rgb[j - row];     // a Uint8Array wraps at 256
+      out[id] = { rgb: rgb, rows: p.rows, n: p.leds };
+    });
+    return out;
   };
 
   // ---- strip view: glow behind, LEDs in front ----------------------------------------
@@ -1411,45 +1408,29 @@
     $('cards').addEventListener('focusin', overCard);
     ['mouseleave', 'focusout', 'scroll', 'click'].forEach(function (ev) { $('cards').addEventListener(ev, hidePop); });
 
-    // While the page starts, the strip is the progress bar: it lights up from its start, with a pale
-    // head, as the previews are rendered. `k`: 0 to 1, or nothing for a dark strip.
-    var leds = S.leds;
-    function progress(k) {
-      var rgb = new Uint8Array(leds * 3), head = Math.min(leds - 1, Math.floor(k * leds));
-      for (var i = 0; k >= 0 && i < leds; i++) rgb.set(i < head ? [31, 163, 236] : i === head ? [170, 225, 255] : [5, 26, 38], i * 3);
-      strip.draw(rgb);
-    }
-    progress(0);
+    // The list comes first: its previews are in the page, it does not wait for Berry.
+    S.examples = w.animationExamples.getAll();
+    var byId = {};
+    S.examples.forEach(function (ex) { byId[ex.id] = ex; });
+    S.buildLibrary($('cards'), w.animationExamples.getSections(), Array.isArray(saved.open) ? saved.open : null);
+    var thumbs = S.loadThumbs(w.animationPreviews);
+    S.examples.forEach(function (ex) {
+      S.cardsOf(ex.id).forEach(function (c) { S.fillCard(c, thumbs[ex.id]); });
+    });
+
     try {
       await S.boot();
     } catch (e) {
       $('boot').textContent = 'Berry did not start: ' + e.message;
       $('boot').classList.add('bad');
       stage.classList.remove('loading');
-      progress();
       return;
     }
-    var byId = {};
-    S.examples.forEach(function (ex) { byId[ex.id] = ex; });
-    S.buildLibrary($('cards'), w.animationExamples.getSections(), Array.isArray(saved.open) ? saved.open : null);
-    // One interpreter: the previews are rendered first, then the program starts.
-    // They are rendered in the order of the list, so that the cards in view are filled first.
-    var order = [];
-    w.animationExamples.getSections().forEach(function (sec) {
-      sec.groups.forEach(function (g) {
-        g.items.forEach(function (id) { if (byId[id] && order.indexOf(byId[id]) < 0) order.push(byId[id]); });
-      });
-    });
-    await S.renderThumbs(order, function (ex, i, n) {
-      S.cardsOf(ex.id).forEach(function (c) { S.fillCard(c, ex.thumb); });
-      $('boot').textContent = 'Loading the previews ' + i + ' / ' + n;
-      progress(i / n);
-    });
     $('boot').hidden = true;
     stage.classList.remove('loading');
-    progress();         // dark: the program draws its first frame next, or reports an error
     // The program: the one named in the address (?example=), else the one of the last visit.
-    var want = new URLSearchParams(w.location.search).get('example');
+    // A click in the list while Berry was starting comes before both.
+    var want = S.pending || new URLSearchParams(w.location.search).get('example');
     var last = !want && typeof saved.text === 'string' && saved.text && byId[saved.example];
     if (last) {
       S.current = last;

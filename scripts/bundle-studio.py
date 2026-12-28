@@ -9,16 +9,26 @@ relative to dist/) are written into dist/ledstudio.html, which needs no other fi
 The same file gzipped is written next to it (ledstudio.html.gz): it is the one to
 publish, with Content-Encoding: gzip.
 
+It also renders the previews of all the examples with ./berry (scripts/previews.py) and
+puts them in the page: they are not a file of dist/.
+
 Usage:
     python3 scripts/bundle-studio.py [output.html]
+    python3 scripts/bundle-studio.py --check      # writes nothing; fails if the tracked page is out of date
 
-It packs what is in dist/ now: run it after a change of the studio sources, after
-the other bundle scripts, and after a WASM build (the Makefile does the last one).
+It packs what is in dist/ now: run it after a change of the studio sources, of an
+example or of the library, after the other bundle scripts, and after a WASM build
+(the Makefile does the last one).
 """
+import base64
 import gzip
+import hashlib
 import re
 import sys
+import zlib
 from pathlib import Path
+
+import previews
 
 DIST = Path(__file__).resolve().parent.parent / "dist"
 SOURCE = Path(__file__).resolve().parent / "ledstudio.template.html"
@@ -41,6 +51,8 @@ def style(m):
 
 
 def script(m):
+    if m[1] == "animation-previews.js":     # made here, not read from dist/
+        return f"<script>\n{previews.script()}</script>"
     # berry.js holds the WASM as a string with raw NUL bytes. An HTML parser replaces NUL
     # by U+FFFD, so they are written as escapes, which give the same string.
     text = read(m[1], "script")
@@ -49,8 +61,25 @@ def script(m):
     return "<script>\n" + text.replace("\x00", "\\x00") + "\n</script>"
 
 
-def main():
-    output = Path(sys.argv[1]) if len(sys.argv) > 1 else OUTPUT
+def comparable(html):
+    """The page with the previews replaced by a digest of their content: two zlib libraries
+    do not have to give the same compressed bytes."""
+    def digest(m):
+        return m[1] + hashlib.sha256(zlib.decompress(base64.b64decode(m[2]))).hexdigest()
+    return re.sub(r'(window\.animationPreviews=\{[^}]*"data":")([A-Za-z0-9+/=]+)', digest, html)
+
+
+def check(html):
+    stale = f"is out of date: build ./berry, run the bundle scripts and commit the result"
+    if not OUTPUT.exists() or comparable(OUTPUT.read_text(encoding="utf-8")) != comparable(html):
+        sys.exit(f"dist/{OUTPUT.name} {stale}")
+    packed = OUTPUT.with_name(OUTPUT.name + ".gz")
+    if not packed.exists() or gzip.decompress(packed.read_bytes()) != OUTPUT.read_bytes():
+        sys.exit(f"dist/{packed.name} {stale}")
+    print(f"dist/{OUTPUT.name} and dist/{packed.name} are up to date")
+
+
+def build():
     html = SOURCE.read_text(encoding="utf-8")
     html, styles = re.subn(r'<link rel="stylesheet" href="([^"]+)">', style, html)
     html, scripts = re.subn(r'<script src="([^"]+)"></script>', script, html)
@@ -62,6 +91,16 @@ def main():
     if left:
         sys.exit(f"not inlined: {', '.join(left)}")
     html = html.replace("<!DOCTYPE html>", f"<!DOCTYPE html>\n{NOTICE}", 1)
+    return html, styles, scripts
+
+
+def main():
+    if "--check" in sys.argv[1:]:
+        check(build()[0])
+        return
+    output = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else OUTPUT
+    html, styles, scripts = build()
+
     output.write_text(html, encoding="utf-8")
     # The copy that is published. mtime=0: the same page gives the same bytes
     packed = output.with_name(output.name + ".gz")

@@ -64,7 +64,8 @@
 
 <div id="pop" hidden><canvas></canvas><span>Its first 6 seconds, time going down</span></div>
 
-<!-- studio.js comes first: it defines what berry.js calls. The page starts when everything is loaded. -->
+<!-- studio.js comes first: it defines what berry.js calls. The page starts when everything is loaded.
+     animation-previews.js is not a file: scripts/bundle-studio.py makes it. -->
 <script src="studio.js"></script>
 <script src="virtual-fs.js"></script>
 <script src="berry-modules.js"></script>
@@ -72,6 +73,7 @@
 <script src="berry-vm.js"></script>
 <script src="dsl-transpiler.js"></script>
 <script src="animation-examples.js"></script>
+<script src="animation-previews.js"></script>
 <script src="fflate.min.js"></script>
 <script src="apng.js"></script>
 <script src="codemirror/codemirror.min.js"></script>
